@@ -397,7 +397,7 @@ list_from_str (char *str, char *(*tok)(char *), List_types_e type)
       s = (NULL == tok) ? strtok (str, list_vec_sep_str) : tok (str);
       if (NULL == s)
 	break;
-      list_add(tmp, memo_dup(s));
+      list_add(tmp, strdup(s));
       if (list_len (tmp) == 1)
         str = NULL;
     }

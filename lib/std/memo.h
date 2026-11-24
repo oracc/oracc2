@@ -32,7 +32,6 @@ typedef struct memo_str Memo_str;
 
 extern void lmemo_init(void);
 extern void lmemo_term(void);
-extern void *memo_auto(size_t siz);
 extern void *memo_reauto(void *vp, size_t osiz, size_t nsiz);
 extern char *memo_dup(const char *s);
 extern void memo_list(void *vp);
@@ -48,5 +47,20 @@ extern Memo_str* memo_str(Mloc *m, const unsigned char *s);
 extern void memo_exec(Memo *m, void (*f)(void *));
 extern size_t memo_len(Memo *m);
 extern char **memo_keys(Memo *m, size_t *nkeys);
+
+#undef LMEMO_DEBUG
+
+extern void *memo_autod(size_t siz, const char *f, int l);
+extern char *memo_dupd(const char *, const char *f, int l);
+extern void *memo_autox(size_t siz);
+extern char *memo_dupx(const char *);
+
+#ifdef LMEMO_DEBUG
+#define memo_auto(x) memo_autod(x,__FILE__,__LINE__)
+#define memo_dup(x) memo_dupd(x,__FILE__,__LINE__)
+#else
+#define memo_auto memo_autox
+#define memo_dup memo_dupx
+#endif
 
 #endif

@@ -264,8 +264,6 @@ new_variant(Mloc *mp)
 static void
 block_div(Mloc l, Block *bp, char *rest)
 {
-#define current abt->curr
-
   char **toks = NULL;
   char *tokx[] = { NULL , NULL , NULL };
   size_t vsiz = 0;
@@ -283,13 +281,8 @@ block_div(Mloc l, Block *bp, char *rest)
   unsigned const char *ntok = (toks[1] ? pool_copy((uccp)toks[1], atfmp->pool) : NULL);
   char *xtok = (toks[1] && toks[2] ? vec_to_str(&toks[2], vsiz-2, " ") : NULL);
 
-  if (vsiz)
-    {
-      int i;
-      for (i = 0; toks[i]; ++i)
-	free(toks[i]);
-      free(toks);
-    }
+  if (toks != tokx)
+    vec_free(&toks);
 
 #if 1
   if (atfmp->llines)
@@ -302,19 +295,24 @@ block_div(Mloc l, Block *bp, char *rest)
     }
 #endif
 
-  if (!strcmp(bp->bt->name, "variant") && !strcmp(current->name, "variant"))
+  if (!strcmp(bp->bt->name, "variant") && !strcmp(abt->curr->name, "variant"))
     {
-      if (current->kids)
+      if (abt->curr->kids)
 	tree_pop(abt);
     }
-  
-  while (((Block*)current->user)->bt->type != B_DIVISION
-	 && ((Block*)current->user)->bt->type != B_TEXT)
-    current = current->rent;
+  else
+    {
+      while (abt->curr->rent
+	     && (!abt->curr->user
+		 || (((Node*)abt->curr->user)->utype != N_U_BLOCK
+		     || (((Block*)abt->curr->user)->bt->type != B_DIVISION
+			 && ((Block*)abt->curr->user)->bt->type != B_TEXT))))
+	abt->curr = abt->curr->rent;
+    }
   
   if (!strcmp(bp->bt->name,"end") || !strcmp(bp->bt->name,"endvariants"))
     {
-      /*if (((Block*)current->user)->bt->type == B_TEXT)*/
+      /*if (((Block*)abt->curr->user)->bt->type == B_TEXT)*/
       if (!div_stck)
 	mesg_verr(&l, "block_div: @end before @div\n");
       else
@@ -330,7 +328,7 @@ block_div(Mloc l, Block *bp, char *rest)
 		  stck_term(div_stck);
 		  div_stck = NULL;
 		}
-	      if (!bp->bt->name[4]) /* "end" */
+	      if (!bp->bt->name[3]) /* "end" */
 		{
 		  if (divtok)
 		    {
@@ -439,7 +437,7 @@ block_div(Mloc l, Block *bp, char *rest)
       else if (!xstrcmp(bp->bt->name,"variants")) 
 	{
 #if 0
-	  if (!strcmp(((Block*)current->rent->user)->bt->name, "variants"))
+	  if (!strcmp(((Block*)abt->curr->rent->user)->bt->name, "variants"))
 	    mesg_verr(&l, "nested @variants not allowed");
 	  else
 #endif
@@ -447,8 +445,12 @@ block_div(Mloc l, Block *bp, char *rest)
 	} 
       else if (!xstrcmp(bp->bt->name,"variant"))
 	{
-#if 1
-	  Node *vars = node_ancestor_or_self(current, "variants");
+#if 0
+	  /* 2026-11-24: this should be redundant because earlier in
+	     this function we auto-create @variant when we see
+	     @variants and then reset curr to @variants before
+	     naturally adding a node for @variant */
+	  Node *vars = node_ancestor_or_self(abt->curr, "variants");
 	  if (!vars)
 	    mesg_verr(&l, "orphan @variant");
 	  else
@@ -456,24 +458,11 @@ block_div(Mloc l, Block *bp, char *rest)
 	      tree_curr(vars);
 	      new_variant(&l);
 	    }
-#else
-	  /* looks like ox removed the 'variant' then made @variants
-	     the parent and re-added it; for ax we require @variants
-	     ... @variant ... @variants */
-	  if (strcmp(current->rent->name, "variants"))
-	    mesg_verr(&l, "orphan @variant");
-	  else
-	    {
-	      /* Not sure if this happens/should be allowed [20260728:
-		 yes it can happen with @div proverb] */
-	      mesg_verr(&l, "div within @variant\n");
-	    }
 #endif
 	}
       else
 	mesg_verr(&l, "@div must give division type");
     }
-#undef current
 }
 
 static void

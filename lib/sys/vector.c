@@ -119,3 +119,14 @@ vec_sep_pop (void)
 	}
     }
 }
+
+void
+vec_free(char ***tp)
+{
+  int i;
+  for (i = 0; (*tp)[i]; ++i)
+    free((*tp)[i]);
+  free(*tp);
+  *tp = NULL;
+}
+

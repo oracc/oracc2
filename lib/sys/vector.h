@@ -12,7 +12,7 @@ extern char *vec_to_str (char **vec, size_t count, char *sep);
 extern void vec_sep_push (const char *);
 extern void vec_sep_pop (void);
 extern char **vec_add (char ** vec, char *ptr);
-extern void vec_free (char **vec);
+extern void vec_free (char ***vecp);
 extern char ** vec_read (const char *fname, FILE *fp, size_t *vecsize_p);
 extern void vec_write (const char *fname, FILE *fp, const char **argv);
 extern size_t vec_len (char *const*vec);

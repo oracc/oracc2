@@ -49,11 +49,34 @@ lmemo_term(void)
 }
 
 void *
-memo_auto(size_t siz)
+memo_autod(size_t siz, const char  *f, int l)
+{
+  void *r = calloc(1, siz);
+  fprintf(stderr, "memo_auto:%s:%d: allocated %p\n", f, l, r);
+  list_add(lmemo, r);
+  return r;
+}
+
+void *
+memo_autox(size_t siz)
 {
   void *r = calloc(1, siz);
   list_add(lmemo, r);
   return r;
+}
+
+char *
+memo_dupd(const char *s, const char *f, int l)
+{
+  char *m = memo_autod(strlen(s)+1, f, l);
+  return strcpy(m,s);
+}
+
+char *
+memo_dupx(const char *s)
+{
+  char *m = memo_autox(strlen(s)+1);
+  return strcpy(m,s);
 }
 
 void *
@@ -63,13 +86,6 @@ memo_reauto(void *vp, size_t osiz, size_t nsiz)
   if (vp && osiz)
     memcpy(nvp, vp, osiz);
   return nvp;
-}
-
-char *
-memo_dup(const char *s)
-{
-  char *m = memo_auto(strlen(s)+1);
-  return strcpy(m,s);
 }
 
 void

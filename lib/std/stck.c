@@ -21,7 +21,7 @@ stck_len(Stck *s)
 intptr_t
 stck_peek(Stck *s)
 {
-  if (s->top >= 0)
+  if (s && s->top >= 0)
     return s->stack[s->top];
   else
     return -1;
@@ -30,7 +30,7 @@ stck_peek(Stck *s)
 intptr_t
 stck_pop(Stck *s)
 {
-  if (s->top >= 0)
+  if (s && s->top >= 0)
     return s->stack[s->top--];
   else
     return -1;

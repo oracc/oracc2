@@ -204,8 +204,10 @@ ax_full_term(void)
   lnstr_term();
   rnvval_term();
   gdllib_term();
+#if 0
 #if defined(__APPLE__) && defined(__MACH__)
   fprintf(stderr, "phys: after ax_full_term: %llu\n", currbytes());
+#endif
 #endif
 }
 
