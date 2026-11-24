@@ -163,6 +163,12 @@ ag_line_c_bil(Mloc l)
 }
 
 void
+ag_line_c_var(Mloc l)
+{
+  ag_common_c();
+}
+
+void
 ag_line_o_nts(Mloc l)
 {
 }
@@ -184,11 +190,6 @@ ag_line_c_nts(Mloc l)
 
 void
 ag_line_c_gus(Mloc l)
-{
-}
-
-void
-ag_line_c_var(Mloc l)
 {
 }
 

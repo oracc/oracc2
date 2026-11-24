@@ -19,12 +19,16 @@ const char *agfile = "<stdin>";
 static int last_unmatched_line = 0;
 
 int agflextrace = 0, last_aglineno = 1;
-static int s_next;
+static int s_next, s_save = 0;
 static int linktext, tra_text;
 static char *xs;
 
+int stst = 0;
+
 #define agpool(s) (char*)pool_copy((const unsigned char*)(s),atfmp->pool);
 #define agnormpool(s) xs=(char*)normalize_ws((uccp)s);aglval.text=agpool(xs);free(xs);s=xs=NULL
+
+static void ag_stop(int);
 
 static int ag_block(const char *atcmd);
 static void ag_user_action(void);
@@ -148,13 +152,14 @@ NOTEMARK	"^"[0-9]+"^"
 <s_AMPr>[^\n\r]+      		{ BEGIN A; agnorm; return r(TEXT); }
 
 <s_T>^[\t ]*/[\n\r]	       	{ ; }
-<s_T>^[^\t ][^\n\r]*           	{ BEGIN s_next; s_next = A; agnorm; return r(TEXT); }
-<s_T>.*/\r?\n[ \t]+[\r\n]    	{ BEGIN s_next; s_next = A; agnorm; return TEXT; }
-<s_T>.*/\r?\n[^ \t]+		{ BEGIN s_next; s_next = A; agnorm; return TEXT; }
-<s_T>.*/\r?\n	       		{ BEGIN s_next; s_next = A; agnorm; return TEXT; }
-<s_T>^[\t ]+.+/[\r\n]  		{ BEGIN s_next; s_next = A; agnorm; return TAB; }
-<s_T><<EOF>>			{ return TEXT; }
+<s_T>^[^\t ][^\n\r]*           	{ ag_stop(1); BEGIN s_next; s_next = A; agnorm; return r(TEXT); }
+<s_T>.*/\n[ \t]+[\r\n]    	{ ag_stop(2); BEGIN s_next; s_next = A; agnorm; return TEXT; }
+<s_T>.*/\n[^ \t]+		{ ag_stop(3); BEGIN s_next; s_next = A; agnorm; return TEXT; }
+<s_T>.*/\n	       		{ ag_stop(4); BEGIN s_next; s_next = A; agnorm; return TEXT; }
+<s_T><<EOF>>			{ ag_stop(6); return TEXT; }
 
+				/*<s_T>^[\t ]+.+/[\r\n]  		{ ag_stop(5); BEGIN s_next; s_next = A; agnorm; return TAB; }
+*/
 <s_WORD>[^ \t\n\r]+	     	{ BEGIN s_next;
 				  int ret=(s_next==s_TRD?TR_PROJ:WORD); s_next = A; agsave; return ret; }
 <s_WORD>[ \t]+	       		{ ; }
@@ -218,7 +223,7 @@ NOTEMARK	"^"[0-9]+"^"
 
 <INITIAL,A>^"$"  			{ BEGIN s_T; agsave; return DOLLAR; }
 
-<INITIAL,A>^"#lem:"  			{ BEGIN s_T; agsave; return LEM; }
+<INITIAL,A>^"#lem:"  			{ BEGIN s_T; s_next=s_T; ag_stop(0); agsave; return LEM; }
 
 <INITIAL,A>^#tr(.[a-z-]+)?:		{ BEGIN s_T; longinit; return TR_INTER; }
 
@@ -270,11 +275,19 @@ NOTEMARK	"^"[0-9]+"^"
 <INITIAL,N>\n/[^ \t]	{ BEGIN A; return '\n'; }
 
 %%
+
+void
+ag_stop(int x)
+{
+  stst = YY_START;
+  fprintf(stderr, "ag_stop: line=%d; x=%d; stst=%d; s_next=%d\n", aglineno, x, stst, s_next);
+}
+
 static void
 ag_user_action(void)
 {
   if (agflextrace)
-      fprintf(stderr, "%s:%d: aglex: text=::%s:: start=%d; tra_text=%d\n", agfile, aglineno, agtext, YY_START, tra_text);
+      fprintf(stderr, "%s:%d: aglex: start=%d; tra_text=%d; text=::%s:: \n", agfile, aglineno, YY_START, tra_text, agtext);
 
   aglloc.file = agfile;
   aglloc.line = aglineno;

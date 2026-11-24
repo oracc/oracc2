@@ -17,7 +17,7 @@ const char *gdlfile = "<stdin>";
 extern const char *gdl_lexnames[];
 extern int gdl_lexfld[];
 
-static int last_unmatched_line = 0;
+static int last_unmatched_line = 0, s_save = 0;
 
 static void gdl_user_action(void);
 static int CIN = 0; /* 1 if in compound */ /* update: this is probably no longer necessary */
@@ -179,11 +179,11 @@ NOTEMARK	"^"[0-9]+"^"
 
 	/* Inline comment/dollar */
 
-"($"			{ BEGIN TD; return L_inl_dol; }
-<TD>"$)"	       	{ BEGIN 0; return R_inl_dol; }
+"($"			{ s_save=YY_START; BEGIN TD; return L_inl_dol; }
+<TD>"$)"	       	{ BEGIN s_save; s_save=0; return R_inl_dol; }
 
-"(#"			{ BEGIN TC; return L_inl_cmt; }
-<TC>"#)"       		{ BEGIN 0; return R_inl_cmt; }
+"(#"			{ s_save=YY_START; BEGIN TC; return L_inl_cmt; }
+<TC>"#)"       		{ BEGIN s_save; s_save=0; return R_inl_cmt; }
 
 <TD>([^$]|\$[^)])*     	{ gsave; return TEXT; }
 <TC>([^#]|\#[^)])*   	{ gsave; return TEXT; }
