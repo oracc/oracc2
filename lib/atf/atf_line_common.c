@@ -30,6 +30,23 @@ Hash *etcsl_labels = NULL;
 const char *etcsl_lid = NULL;
 
 #if 1
+char *
+compute_fragid(const char *qualid, const char *hlid)
+{
+  int n = atoi(strrchr(hlid,'.')+1);
+  if (n > 5)
+    {
+      for (n -= 5; n > 0; --n)
+	{
+	  char *fragid = malloc(strlen(qualid)+10);
+	  (void)sprintf(fragid, "%s.%d", qualid, n);
+	  if (hash_find(atfp->hlabmap, (const unsigned char *)fragid))
+	    return fragid;
+	}
+    }
+  return NULL;
+}
+
 Pool *ln_hpool;
 void
 lnstr_init(void)

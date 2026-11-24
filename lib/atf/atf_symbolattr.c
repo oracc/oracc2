@@ -1,6 +1,6 @@
 #include <oraccsys.h>
 #include "atf.h"
-#include "symbolattr.h"
+#include "atf_symbolattr.h"
 
 static Hash *symbolattr_hash;
 static Hash *symbolattr_warned;
