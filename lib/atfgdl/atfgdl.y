@@ -146,7 +146,7 @@ extern void yyerror(const char *);
 		Y_PRISM Y_REFERTO Y_REVERSE Y_RIGHT Y_SCORE Y_SEAL Y_SEALINGS Y_SIDE
 		Y_SIGNATURE Y_SPAN Y_SUMMARY Y_SURFACE Y_TABLET Y_TOP Y_TRANSLATION
 		Y_TRANSLITERATION Y_TRANSTYPE Y_UNIT Y_VARIANT Y_VARIANTS Y_WITNESSES
-		Y_OBJFRAG Y_SRFFRAG Y_COLFRAG ATF_END
+		Y_OBJFRAG Y_SRFFRAG Y_COLFRAG ATF_BLANK ATF_END
 
 %nterm	<text>		pqx name longtext
 
@@ -321,7 +321,10 @@ tblock: 	object
 	|	milestone
 	|	heading
 	|	atf.line
-	|	ATF_END
+	|	ATF_BLANK
+	|	error tblock { mesg_print(stderr); mesg_init();
+		    fprintf(stderr, "tblock: skipping to next line\n");
+		    yyclearin; yyerrok; }
 		;
 
 cblocks:	cblock
@@ -333,8 +336,9 @@ cblock: 	division
 	|	milestone
 	|	heading
 	|	atf.line
+	|	ATF_BLANK
 	|	error atf.line { mesg_print(stderr); mesg_init();
-		    /* fprintf(stderr, "skipping to next line\n"); */
+		    fprintf(stderr, "atf.line: skipping to next line\n");
 		    yyclearin; yyerrok; }
 	;
 

@@ -41,7 +41,7 @@ static void ag_user_action(void);
 
 int atf_term_flag = 0;
 #define xatf_yyterminate() return (atf_term_flag = !atf_term_flag) ? ATF_END : YY_NULL
-#define atf_yyterminate() BEGIN A; return YY_NULL
+#define atf_yyterminate() BEGIN A; return (atf_term_flag++ ? YY_NULL : ATF_BLANK)
 
 #if 1
 #define r(x) x
@@ -128,12 +128,18 @@ NOTEMARK	"^"[0-9]+"^"
 %x s_ATFPRO
 %x s_LINK
 %x s_LZR
-%x s_T
 %x s_WORD
 %x s_TRD
 %x s_TRA
 %x s_IGNORE
+			/* A = all ATF SOL;
+			   R = rest of line in longtext;
+			   L = start of line in longtext;
+			   T = rest of line for single line argument */
 %x A
+%x R
+%x L
+%x T
 			/* GDLSTARTS */
 %x C
 %s Q
@@ -144,28 +150,19 @@ NOTEMARK	"^"[0-9]+"^"
 %x ALPHA
 %%
 
-<INITIAL,A>^({BOM3}|{BOM2})?"&"  		{ BEGIN s_AMPl; s_next = A; }
+<INITIAL,A,L>^({BOM3}|{BOM2})?"&" { BEGIN s_AMPl; s_next = A; }
 <s_AMPl>{PQX}			{ agsave; return r(PQX); }
 <s_AMPl>[ \t]+=	       		{ BEGIN s_AMPr; return r('='); }
 <s_AMPl>[ \t]+/[^=]    		{ mesg_verr(&aglloc, "no '=' in &-line");
 				  BEGIN s_AMPr; return r('='); }
 <s_AMPr>[^\n\r]+      		{ BEGIN A; agnorm; return r(TEXT); }
 
-<s_T>^[\t ]*/[\n\r]	       	{ ; }
-<s_T>^[^\t ][^\n\r]*           	{ ag_stop(1); BEGIN s_next; s_next = A; agnorm; return r(TEXT); }
-<s_T>.*/\n[ \t]+[\r\n]    	{ ag_stop(2); BEGIN s_next; s_next = A; agnorm; return TEXT; }
-<s_T>.*/\n[^ \t]+		{ ag_stop(3); BEGIN s_next; s_next = A; agnorm; return TEXT; }
-<s_T>.*/\n	       		{ ag_stop(4); BEGIN s_next; s_next = A; agnorm; return TEXT; }
-<s_T><<EOF>>			{ ag_stop(6); return TEXT; }
-
-				/*<s_T>^[\t ]+.+/[\r\n]  		{ ag_stop(5); BEGIN s_next; s_next = A; agnorm; return TAB; }
-*/
 <s_WORD>[^ \t\n\r]+	     	{ BEGIN s_next;
 				  int ret=(s_next==s_TRD?TR_PROJ:WORD); s_next = A; agsave; return ret; }
 <s_WORD>[ \t]+	       		{ ; }
 
-<INITIAL,A>^"@composite"			{ (void)ag_block(agtext); return COMPOSITE; }
-<INITIAL,A>^"@score"		       	{ BEGIN s_SCO; (void)ag_block(agtext); return SCORE; }
+<INITIAL,A,L>^"@composite"			{ (void)ag_block(agtext); return COMPOSITE; }
+<INITIAL,A,L>^"@score"		       	{ BEGIN s_SCO; (void)ag_block(agtext); return SCORE; }
 <s_SCO>"matrix"			{ return MATRIX; }
 <s_SCO>"synoptic"	       	{ return SYNOPTIC; }
 <s_SCO>"parsed"			{ return PARSED; }
@@ -174,11 +171,11 @@ NOTEMARK	"^"[0-9]+"^"
 <s_SCO>[ \t]			{ ; }
 <s_SCO>[\n\r]	       		{ BEGIN A; }
 
-<INITIAL,A>^"#project:"			{ BEGIN s_PRO; return HASH_PROJECT; }
+<INITIAL,A,L>^"#project:"			{ BEGIN s_PRO; return HASH_PROJECT; }
 <s_PRO>{PROJECT}/[ \t]*[\n\r]   { BEGIN A; agsave; return PROJECT; }
 <s_PRO>[ \t]+			{ ; }
 
-<INITIAL,A>^"#atf:"			{ BEGIN s_ATFPRO; }
+<INITIAL,A,L>^"#atf:"			{ BEGIN s_ATFPRO; }
 <s_ATFPRO>lang.*/[\n\r]	       	{ agsave; return ATF_LANG; }
 <s_ATFPRO>{use}mylines		{ usesave; return ATF_MYLINES; }
 <s_ATFPRO>{use}line-labels    	{ usesave; return ATF_LINELABELS; }
@@ -193,68 +190,68 @@ NOTEMARK	"^"[0-9]+"^"
 <s_ATFPRO>[ \t]			{ ; }
 <s_ATFPRO>[\n\r]       		{ BEGIN A; }
 
-<INITIAL,A>^"#link:"	       		{ linktext = 0; BEGIN s_LINK; return HASH_LINK; }
+<INITIAL,A,L>^"#link:"	       	{ linktext = 0; BEGIN s_LINK; return HASH_LINK; }
 <s_LINK>"def"			{ s_next=s_LINK; BEGIN s_WORD; return LINK_DEF; }
 <s_LINK>"parallel"		{ return LINK_PARALLEL; }
 <s_LINK>"source"		{ return LINK_SOURCE; }
 <s_LINK>{QID}			{ linktext = 2; agsave; return QID; }
-<s_LINK>=			{ if (linktext==2) BEGIN s_T; else if (linktext==1) BEGIN s_WORD;
+<s_LINK>=			{ if (linktext==2) BEGIN T; else if (linktext==1) BEGIN s_WORD;
 				  linktext = 0; return '='; }
 <s_LINK>[ \t]			{ ; }
 <s_LINK>[\n\r]	       		{ BEGIN A; }
 
-<INITIAL,A>^"#bib:"			{ BEGIN s_T; return in_preamble ? HASH_PROBIB : HASH_BIB; }
-<INITIAL,A>^"#key:"			{ BEGIN s_T; return HASH_KEY; }
-<INITIAL,A>^"#note:"       		{ BEGIN s_T; return HASH_NOTE; }
-<INITIAL,A>^"#version:"			{ BEGIN s_T; return HASH_VERSION; }
+<INITIAL,A,L>^"#bib:"			{ BEGIN T; return in_preamble ? HASH_PROBIB : HASH_BIB; }
+<INITIAL,A,L>^"#key:"			{ BEGIN T; return HASH_KEY; }
+<INITIAL,A,L>^"#note:"       		{ BEGIN T; return HASH_NOTE; }
+<INITIAL,A,L>^"#version:"			{ BEGIN T; return HASH_VERSION; }
 
-<INITIAL,A>^"#etcsl:"/[ \t]+t     		{ BEGIN s_T; return in_preamble ? HASH_ETCSL_T : HASH_ETCSL_L; }
-<INITIAL,A>^"#etcsl:"/[ \t]+l     		{ BEGIN s_T; return HASH_ETCSL_L; }
+<INITIAL,A,L>^"#etcsl:"/[ \t]+t     		{ BEGIN T; return in_preamble ? HASH_ETCSL_T : HASH_ETCSL_L; }
+<INITIAL,A,L>^"#etcsl:"/[ \t]+l     		{ BEGIN T; return HASH_ETCSL_L; }
 
-<INITIAL,A>^"#lemmatizer:"			{ BEGIN s_LZR; return HASH_LEMMATIZER; }
+<INITIAL,A,L>^"#lemmatizer:"			{ BEGIN s_LZR; return HASH_LEMMATIZER; }
 
 <s_LZR>"do"			{ ; }
 <s_LZR>[ \t]+			{ ; }
-<s_LZR>"sparse"			{ BEGIN s_T; return LZR_SPARSE; }
+<s_LZR>"sparse"			{ BEGIN T; return LZR_SPARSE; }
 <s_LZR>"stop"			{ BEGIN s_WORD; return LZR_SPARSE; }
 <s_LZR>[\n\r]	       		{ BEGIN A; }
 
-<INITIAL,A>^@([a-z][a-z0-9]*) 		{ BEGIN s_T; return ag_block(agtext); }
+<INITIAL,A,L>^@([a-z][a-z0-9]*) 		{ BEGIN T; return ag_block(agtext); }
 
-<INITIAL,A>^"$"  			{ BEGIN s_T; agsave; return DOLLAR; }
+<INITIAL,A,L>^"$"  			{ BEGIN T; agsave; return DOLLAR; }
 
-<INITIAL,A>^"#lem:"  			{ BEGIN s_T; s_next=s_T; ag_stop(0); agsave; return LEM; }
+<INITIAL,A,L>^"#lem:"  			{ BEGIN R; agsave; return LEM; }
 
-<INITIAL,A>^#tr(.[a-z-]+)?:		{ BEGIN s_T; longinit; return TR_INTER; }
+<INITIAL,A,L>^#tr(.[a-z-]+)?:		{ BEGIN R; agsave; return TR_INTER; }
 
-<INITIAL,A>^{LK_TOTO}  			{ BEGIN s_T; longinit; return LNK_TOTO; }
+<INITIAL,A,L>^{LK_TOTO}  			{ BEGIN T; agsave; return LNK_TOTO; }
 
-<INITIAL,A>^{LK_FROM}  			{ BEGIN s_T; longinit; return LNK_FROM; }
+<INITIAL,A,L>^{LK_FROM}  			{ BEGIN T; agsave; return LNK_FROM; }
 
-<INITIAL,A>^{LK_PLUS}  			{ BEGIN s_T; longinit; return LNK_PLUS; }
+<INITIAL,A,L>^{LK_PLUS}  			{ BEGIN T; agsave; return LNK_PLUS; }
 
-<INITIAL,A>^{LK_VBAR}  			{ BEGIN s_T; longinit; return LNK_VBAR; }
+<INITIAL,A,L>^{LK_VBAR}  			{ BEGIN T; agsave; return LNK_VBAR; }
 
-<INITIAL,A>^[^ #@$\t\n\r]+\./[ \t\n\r]+	{ BEGIN 0; return MTS; }
+<INITIAL,A,L>^[^ #@$\t\n\r]+\./[ \t\n\r]+	{ BEGIN 0; return MTS; }
 
-<INITIAL,A>^[^ #@$\t\n\r]+:/[ \t\n\r]+	{ BEGIN 0; return EXX; }
+<INITIAL,A,L>^[^ #@$\t\n\r]+:/[ \t\n\r]+	{ BEGIN 0; return EXX; }
 
-<INITIAL,A>^:[^:#@$]+:[ \t]+	       	{ BEGIN 0; return VAR; }
+<INITIAL,A,L>^:[^:#@$]+:[ \t]+	       	{ BEGIN 0; return VAR; }
 
-<INITIAL,A>^== 				{ BEGIN 0; return BIL; }
+<INITIAL,A,L>^== 				{ BEGIN 0; return BIL; }
 
-<INITIAL,A>^#   		       	{ BEGIN s_T; return in_preamble ? PRO_COMMENT : COMMENT; }
+<INITIAL,A,L>^#   		       	{ BEGIN R; return in_preamble ? PRO_COMMENT : COMMENT; }
 
 <s_TRD>("labeled"|"parallel"|"unitary")	{ agsave; tra_text=0; return TR_TYPE; }
 <s_TRD>{LANG}				{ agsave; s_next=s_TRD; BEGIN s_WORD; return TR_LANG; }
 <s_TRD>[ \t]+				{ ; }
 <s_TRD>"\n"				{ BEGIN s_TRA; }
-<s_TRA>^@h[123]				{ agsave; tra_text=0; s_next=s_TRA; BEGIN s_T; longinit; return TR_HDR; }
+<s_TRA>^@h[123]				{ agsave; tra_text=0; s_next=s_TRA; BEGIN R; longinit; return TR_HDR; }
 <s_TRA>^@label[^\n\r]*/[\n\r]	       	{ agsave; tra_text=1; return TR_LABEL; }
 <s_TRA>^@unit[^\n\r]*/[\n\r]	       	{ agsave; tra_text=0; return TR_UNIT; }
 <s_TRA>^@span[^\n\r]*/[\n\r]	       	{ agsave; tra_text=1; return TR_SPAN; }
-<s_TRA>^"$"  				{ tra_text=0; s_next=s_TRA; BEGIN s_T; longinit; return TR_DOLLAR; }
-<s_TRA>^"#"[^ \t\n\r]*/[ \t\n\r]   	{ tra_text=0; s_next=s_TRA; BEGIN s_T; longinit; return TR_COMMENT; }
+<s_TRA>^"$"  				{ tra_text=0; s_next=s_TRA; BEGIN T; agsave; return TR_DOLLAR; }
+<s_TRA>^"#"[^ \t\n\r]*/[ \t\n\r]   	{ tra_text=0; s_next=s_TRA; BEGIN T; agsave; return TR_COMMENT; }
 <s_TRA>{TRA_LAB}			{ agsave; tra_text=1; return TR_LABEL; }
 <s_TRA>{TRA_CHR}       			{ agsave; return TR_TEXT; }
 <s_TRA>{TRA_CMD}	       		{ agsave; return TR_TEXT; }
@@ -264,9 +261,17 @@ NOTEMARK	"^"[0-9]+"^"
 
 <A>[ \t\r\n]+     			{ ; }
 
+<R>.*/[\n\r]				{ BEGIN L; agnorm; return TEXT; }
+
+<L>^[ \t]+[^ \t]+/[\n\r]		{ agnorm; return TAB; }
+
+<L>[\n\r]				{ ; }
+
+<A,L>^[ \t]*/[\n\r]			{ BEGIN A; return ATF_BLANK; }
+
 <*>\r				{ }
 
-<A,s_TRA><<EOF>>	       		{ atf_yyterminate(); }
+<A,L,R,T,s_TRA><<EOF>>	       		{ atf_yyterminate(); }
 
 
 [=^][aeiuAEIU]		{ if (gdl_unicode) { mesg_vwarning(agfile,aglineno,

@@ -45,7 +45,7 @@ while (<Y>) {
     print;
 }
 
-print `cat y-funcs.c`;
+#print `cat y-funcs.c`;
 
 close(Y);
 
