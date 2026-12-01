@@ -33,6 +33,7 @@
 
 typedef int sort_cmp_func(const void*,const void*);
 
+extern int currmem_brief;
 extern int ff_verbose;
 
 /* Defines for porting L2 and other old code */

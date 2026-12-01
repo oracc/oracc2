@@ -1,11 +1,16 @@
 #include <stdio.h>
 
+int currmem_brief = 0;
+
 #ifdef linux
 #include <unistd.h>
 
 void
 currmem_linux(FILE *fp)
 {
+  if (!fp)
+    return;
+
   FILE *file = fopen ("/proc/self/statm", "r");
   if (!file)
     {
@@ -39,7 +44,9 @@ currmem_linux(FILE *fp)
     *rss_arg = rss;
 #endif
 
-  if (fp)
+  if (currmem_brief)
+    fprintf(fp, "vmem %lu/rss %lu", vm, rss);
+  else
     fprintf(fp, "Current Memory:  Virtual=%lu MB; Physical RAM (RSS): %lu MB\n", vm, rss);
 }
 #else
@@ -64,7 +71,10 @@ currmem_macos(FILE *fp)
       /* phys_footprint is returned in bytes */
       uint64_t footprint_bytes = vm_info.phys_footprint;
       double footprint_mb = (double) footprint_bytes / (1024.0 * 1024.0);
-      fprintf (fp, "Current Memory: Physical = %.2f MiB\n", footprint_mb);
+      if (currmem_brief)
+	fprintf(fp, "%.2f",footprint_mb);
+      else
+	fprintf (fp, "Current Memory: Physical = %.2f MiB\n", footprint_mb);
     }
   else
     {
