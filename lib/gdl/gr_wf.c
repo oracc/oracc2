@@ -95,7 +95,12 @@ grf(g)(Node *np, FILE *fp)
       if (!strcmp(p->u.k->v, "correction"))
 	fputs(np->kids->text, fp);
       else if (!strcmp(p->u.k->v, "alternation"))
-	fputs(np->kids->text, fp);
+	{
+	  fputs(np->kids->text, fp);
+	  Prop *d = prop_find_kv(np->last->props, "g:delim", NULL);
+	  if (d)
+	    fputs(d->u.k->v, fp);
+	}
       else if (!strcmp(p->u.k->v, "diszless"))
 	fputs(np->text, fp);
       else if (!strcmp(p->u.k->v, "reordering") || !strcmp(p->u.k->v, "c"))
@@ -348,7 +353,7 @@ gr_node_wf(Node *np, FILE *fp)
 	      Prop *d = prop_find_kv(np->props, "g:delim", NULL);
 	      if ((!gs_is(n, gs_excised) || np->next->next)
 		  && (d || (d = gdl_wf_deep_delim(np->next))))
-		fputs(':' == *d->u.k->v ? "-" : d->u.k->v, fp);
+		fputs(('/' == *d->u.k->v || ':' == *d->u.k->v) ? "-" : d->u.k->v, fp);
 	    }
 	}
       else if ('n' == np->name[0])

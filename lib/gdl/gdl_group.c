@@ -52,14 +52,15 @@ gdl_group(Mloc mp, int type)
 
   if (!same_type)
     {
-      Node *gp = NULL;
-      const char *delim = (type=='/'?"/":(type==':'?":":"+"));
       if (lgp)
 	{
+	  Node *gp = NULL;
+	  const char *delim = (type=='/'?"/":(type==':'?":":"+"));
 	  gp = node_group(lgp, lgp, NULL);
 	  gp->name = "g:gg";
 	  const char *v = (type == '/' ? "alternation" : (type == ':' ? "reordering" : "ligature"));
 	  gdl_prop_kv(gp, GP_ATTRIBUTE, PG_GDL_INFO, "g:type", v);
+	  /*gdl_prop_kv(gp, GP_ATTRIBUTE, PG_GDL_INFO, "g:delim", delim);*/
 	  gdl_prop_kv(gp->kids, GP_ATTRIBUTE, PG_GDL_INFO, "g:delim", delim);
 	  tree_curr(gp);
 	  gdl_group_attach = gp;
