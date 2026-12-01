@@ -88,7 +88,9 @@ ax_input(char *atf, size_t len)
   char *amp = atf;
   if (verbose)
     {
-      fprintf(stderr, "%ld\t", len);
+      fprintf(stderr, "&line\t");
+      currmem(stderr);
+      fprintf(stderr, "\t%s\t%ld\t%ld\t", rip->fname, rip->line1, len);
       while ('\n' != *atf && '\r' != *atf)
 	fputc(*atf++, stderr);
       fputc('\n', stderr);
@@ -355,6 +357,7 @@ opts(int opt, const char *arg)
       val_flag = 1;
       break;
     case 'v':
+      currmem_brief = 1;
       ++verbose;
       if (verbose > 1)
 	{

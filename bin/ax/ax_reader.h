@@ -15,6 +15,7 @@ struct axrinfo
   size_t input_len;
   FILE *source;
   char *fname;
+  ssize_t line1; /* line number of &-line in file fname */
   const char **todo;
   int more_sources;
   int this_one_is_done;

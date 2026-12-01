@@ -52,6 +52,7 @@ ax_read(const char *proj, enum axr_source from, void *list)
 	    break;
 	  else if ((atf = axr_get_atf(rip)))
 	    {
+	      rip->line1 = last_aglineno;
 	      if (!check_mode && proj)
 		ax_files(proj, axr_pqx(atf));
 	      else
