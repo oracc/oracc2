@@ -18,7 +18,8 @@ extern Mloc agloc;
 const char *agfile = "<stdin>";
 static int last_unmatched_line = 0;
 
-int agflextrace = 0, last_aglineno = 1;
+int agflextrace = 0;
+ssize_t last_aglineno = 1;
 static int s_next, s_save = 0;
 static int linktext, tra_text;
 static char *xs;
@@ -28,7 +29,9 @@ int stst = 0;
 #define agpool(s) (char*)pool_copy((const unsigned char*)(s),atfmp->pool);
 #define agnormpool(s) xs=(char*)normalize_ws((uccp)s);aglval.text=agpool(xs);free(xs);s=xs=NULL
 
+#if 0
 static void ag_stop(int);
+#endif
 
 static int ag_block(const char *atcmd);
 static void ag_user_action(void);
@@ -220,7 +223,7 @@ NOTEMARK	"^"[0-9]+"^"
 
 <INITIAL,A,L>^"$"  			{ BEGIN T; agsave; return DOLLAR; }
 
-<INITIAL,A,L>^"#lem:"  			{ BEGIN R; agsave; ag_stop(0); return LEM; }
+<INITIAL,A,L>^"#lem:"  			{ BEGIN R; agsave; /*ag_stop(0);*/ return LEM; }
 
 <INITIAL,A,L>^#tr(.[a-z-]+)?:		{ BEGIN R; agsave; return TR_INTER; }
 
@@ -267,6 +270,8 @@ NOTEMARK	"^"[0-9]+"^"
 
 <L>[\n\r]				{ ; }
 
+<T>.*/[\n\r]				{ BEGIN A; agnorm; return TEXT; }
+
 <A,L>^[ \t]*/[\n\r]			{ BEGIN A; return ATF_BLANK; }
 
 <*>\r				{ }
@@ -281,12 +286,14 @@ NOTEMARK	"^"[0-9]+"^"
 
 %%
 
-void
+#if 0
+static void
 ag_stop(int x)
 {
   stst = YY_START;
   fprintf(stderr, "ag_stop: line=%d; x=%d; stst=%d; s_next=%d\n", aglineno, x, stst, s_next);
 }
+#endif
 
 static void
 ag_user_action(void)

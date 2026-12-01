@@ -322,8 +322,8 @@ tblock: 	object
 	|	heading
 	|	atf.line
 	|	ATF_BLANK
-	|	error tblock { mesg_print(stderr); mesg_init();
-		    fprintf(stderr, "tblock: skipping to next line\n");
+	|	error atf.line { mesg_print(stderr); mesg_init();
+		    fprintf(stderr, "atf.line(t): skipping to next line\n");
 		    yyclearin; yyerrok; }
 		;
 
@@ -338,7 +338,7 @@ cblock: 	division
 	|	atf.line
 	|	ATF_BLANK
 	|	error atf.line { mesg_print(stderr); mesg_init();
-		    fprintf(stderr, "atf.line: skipping to next line\n");
+		    fprintf(stderr, "atf.line(c): skipping to next line\n");
 		    yyclearin; yyerrok; }
 	;
 
