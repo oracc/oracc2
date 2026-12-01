@@ -220,7 +220,7 @@ NOTEMARK	"^"[0-9]+"^"
 
 <INITIAL,A,L>^"$"  			{ BEGIN T; agsave; return DOLLAR; }
 
-<INITIAL,A,L>^"#lem:"  			{ BEGIN R; agsave; return LEM; }
+<INITIAL,A,L>^"#lem:"  			{ BEGIN R; agsave; ag_stop(0); return LEM; }
 
 <INITIAL,A,L>^#tr(.[a-z-]+)?:		{ BEGIN R; agsave; return TR_INTER; }
 
@@ -517,7 +517,7 @@ static void
 ag_cvq_reset(void)
 {
   ag_cvq_top = -1;
-  BEGIN 0;
+  /* BEGIN 0; */
 }
 
 #if 0
