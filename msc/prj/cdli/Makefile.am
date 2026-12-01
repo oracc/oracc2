@@ -31,4 +31,4 @@ ${cdli}/00cat/cdli_catalogue.tsv: ${cdli}/00src/cdli.tsv
 	(cd ${cdli} ; cdli-00src-00cat.sh)
 
 cdli: ${cdli}/00cat/cdli_catalogue.tsv
-	rm -f nohup.out ; nohup time ./cdli-build.sh &
+	time ./cdli-build.sh 2>cdli-build.log

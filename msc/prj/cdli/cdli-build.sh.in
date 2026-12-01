@@ -1,6 +1,9 @@
 #!/bin/sh
-#(cd @@ORACC@@/cdli ; sudo @@ORACC@@/bin/orc xmdmanager2.plx)
+if [ "$ORACC_MODE" = "multi" ]; then
+    odo_orc=@@ORACC@@/bin/orc
+    odo_sudo=sudo
+fi
 (cd @@ORACC@@/cdli
- sudo @@ORACC@@/bin/orc oracc catalogue
- sudo @@ORACC@@/bin/cxvec.sh
+ $odo_sudo $odo_orc oracc catalogue
+ $odo_sudo $odo_orc @@ORACC@@/bin/cxvec.sh
 )
