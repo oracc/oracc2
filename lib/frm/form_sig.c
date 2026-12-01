@@ -341,14 +341,17 @@ form_psu_sig(Pool *p, Form *fp)
           else
             {
               if (!fp->parts[i]->sig)
-                /* passing NULL as arg2 means do not run the extended lemmatization--this is ok
-                 * because all the parts will have been subjected to that anyway by now
-		 *
-		 * New in o2 port: we don't use the ilem arg but use
-		 * fp->owner instead; if things misbehave check that
-		 * fp->parts[i]->owner is NULL.
-		 */
-                fp->parts[i]->sig = form_sig(p, fp->parts[i]);
+		{
+		  /* passing NULL as arg2 means do not run the extended lemmatization--this is ok
+		   * because all the parts will have been subjected to that anyway by now
+		   *
+		   * New in o2 port: we don't use the ilem arg but use
+		   * fp->owner instead; if things misbehave check that
+		   * fp->parts[i]->owner is NULL.
+		   */
+		  fp->parts[i]->project = fp->project;
+		  fp->parts[i]->sig = form_sig(p, fp->parts[i]);
+		}
 
               if ((amp = strstr((char*)fp->parts[i]->sig, "&&")))
                 {
