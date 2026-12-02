@@ -7,36 +7,10 @@ Omode conllo_text = 0;
 Omode output_mode = 0;
 const char *translation_fn = NULL;
 
-int
-main(int argc, char *const *argv)
+void
+vx_one()
 {
-  gdl_flex_debug = gdldebug = 0;
-  setlocale(LC_ALL, ORACC_LOCALE);
   mesg_init();
-  lang_init();
-  langtag_init();
-  struct lang_context *x = lang_switch(NULL,"sux",NULL,NULL,0);
-  global_lang = calloc(1, sizeof(struct lang_context));
-  *global_lang = *x;
-  options(argc, argv, "bcCIOt:");
-
-  if (conllo_text == OM_CATF || output_mode == OM_CATF)
-    gdl_CDLI();
-
-  if (!output_mode)
-    output_mode = OM_IDENTITY;
-
-  /* Pre-load setup */
-  switch (output_mode)
-    {
-    case OM_CONLLO:
-      vx_attr_p = vx_attr_xmlid;
-      xmlid_h = hash_create(1024);
-      break;
-    default:
-      ;
-    }
-
   Tree *tp = vx_load(argv[optind]);
 
   switch (output_mode)
@@ -54,7 +28,83 @@ main(int argc, char *const *argv)
       fprintf(stderr, "vx: no output method for output_mode = %d\n", output_mode);
       break;
     }
+
   mesg_print(stderr);
+  mesg_term();
+  tree_free(tp);
+}
+
+int
+main(int argc, char *const *argv)
+{
+  gdl_flex_debug = gdldebug = 0;
+  setlocale(LC_ALL, ORACC_LOCALE);
+  mesg_init();
+  lang_init();
+  langtag_init();
+  struct lang_context *x = lang_switch(NULL,"sux",NULL,NULL,0);
+  global_lang = calloc(1, sizeof(struct lang_context));
+  *global_lang = *x;
+  options(argc, argv, "bcCIoOt:v");
+
+  if (conllo_text == OM_CATF || output_mode == OM_CATF)
+    {
+      vx_catf_init();
+      gdl_CDLI();
+    }
+  else
+    vx_oatf_init();
+
+  if (!output_mode)
+    output_mode = OM_IDENTITY;
+
+  /* Pre-load setup */
+  switch (output_mode)
+    {
+    case OM_CONLLO:
+      vx_attr_p = vx_attr_xmlid;
+      xmlid_h = hash_create(1024);
+      vx_epsd_init();
+      vx_epsd_init();
+      break;
+    default:
+      ;
+    }
+
+  if (argv[optind])
+    {
+      vx_one(argv[optind]);
+    }
+  else
+    {
+      while ((line = fgets(linebuf,_MAX_LINE,stdin)))
+	{
+	  if (line[strlen(line)-1] == '\n' || feof(stdin))
+	    {
+	      if ('\n' == line[strlen(line)-1])
+		line[strlen(line)-1] = '\0';
+	      if (strchr(line, ':'))
+		{
+		  char *at = strchr(line, '@');
+		  if (at)
+		    *at = '\0';
+		  const char *fn = expand(NULL,line,"xtf");
+		  if (!r_access || !access(fn, R_OK))
+		    {
+		      vx_one(fn);
+		      free(fn);
+		    }
+		}
+	      else
+		fprintf(stderr,"vx requires qualified IDs, ignoring %s\n", line);
+	    }
+	  else
+	    {
+	      fprintf(stderr,"vx: qualified ID input line too long\n");
+	      exit(1);
+	    }
+	}
+    }
 }
 
 int
@@ -82,6 +132,9 @@ opts(int opt, const char *arg)
       break;
     case 't':
       translation_fn = arg;
+      break;
+    case 'v':
+      ++verbose;
       break;
     default:
       return 1;

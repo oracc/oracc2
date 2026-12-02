@@ -227,11 +227,7 @@ void
 vx_conllo(Tree *tp, FILE *fp)
 {
   Conll_run *r = conll_init();
-  vx_epsd_init();
-  if (conllo_text == OM_CATF)
-    vx_catf_init();
-  else
-    vx_oatf_init();
   vxc_doc(r, tp);
   conll_dump(r, fp);
+  conll_term(r);
 }

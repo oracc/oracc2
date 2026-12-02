@@ -27,6 +27,10 @@ conll_init(void)
 void
 conll_term(Conll_run *r)
 {
+  memo_term(r->m_doc);
+  memo_term(r->m_sent);
+  memo_term(r->m_word);
+  free(r);
 }
 
 Conll_doc *
