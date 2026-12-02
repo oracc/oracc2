@@ -26,6 +26,7 @@ int val_flag = 0;
 Mloc xo_loc;
 FILE *f_xml, *ok_no_ok_fp, *ok_no_no_fp;
 const char *file;
+int atf_install = 0;
 int force = 0;
 int links_standalone = 0, links_wordrefs = 1;
 int ok_no_files = 0;
@@ -174,6 +175,17 @@ ax_input(char *atf, size_t len)
     }
 }
 
+void
+ax_install(char *atf, size_t len)
+{
+  if ((atf_files.atf_fp = fopen(atf_files.atf, "w")))
+    {
+      if (len != fwrite(atf, 1, len, atf_files.atf_fp))
+	perror(atf_files.atf);
+      fclose(atf_files.atf_fp);
+    }
+}
+
 static void
 ax_label_xmlid(List *lp)
 {
@@ -231,7 +243,7 @@ main(int argc, char * const*argv)
   f_log = stderr;
 
   gdl_flex_debug = gdldebug = 0;
-  options(argc, argv, "ACDcfgGI:lmrstuvx");
+  options(argc, argv, "ACDcfgGiI:lmp:rstuvx");
 
   /* -l sets xcl_output and xml_output so this ensures that -cl doesn't do output */
   if (check_mode)
@@ -315,6 +327,9 @@ opts(int opt, const char *arg)
       break;
     case 'G':
       ag = 1;
+      break;
+    case 'i':
+      atf_install = 1;
       break;
     case 'I':
       inputs_from_file = optarg;

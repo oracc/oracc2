@@ -3,6 +3,8 @@
 #include "gdllib.h"
 #include "gdlr.h"
 
+Node *vx_top_node = NULL;
+
 int
 gr_node_vx(Node *np, FILE *fp)
 {
@@ -12,9 +14,12 @@ gr_node_vx(Node *np, FILE *fp)
       (void)gr_funcs[np->name[3] ? np->name[3] : np->name[2]](np, fp);
       gdlr_flags(np, fp);
       gdlr_closers(np, fp);
-      const char *d = prop_val(np, "g:delim");
-      if (d)
-	fputs(d, fp);
+      if (np != vx_top_node)
+	{
+	  const char *d = prop_val(np, "g:delim");
+	  if (d)
+	    fputs(d, fp);
+	}
     }
   return 0;
 }
@@ -167,7 +172,7 @@ gdlr_vx_flags(Node *np, FILE *fp)
 GDLR_config *
 gdl_render_setup_vx(int gdl_vx_mode, gdlr_node_fnc textfunc)
 {
-  GDLR_config *cp = gdlr_clone_fncs(&gr_wf_fncs);
+  GDLR_config *cp = &gdlr_wfa_config /*gdlr_clone_fncs(&gr_wf_fncs)*/;
   (*cp)[0] = gr_node_vx;
   if (textfunc)
     (*cp)[1] = textfunc;
@@ -178,7 +183,6 @@ gdl_render_setup_vx(int gdl_vx_mode, gdlr_node_fnc textfunc)
       (*cp)[2] = gdlr_vxc_openers;
       (*cp)[3] = gdlr_vxc_closers;
       (*cp)[4] = gdlr_vx_flags;
-      gdlr_ascii_funcs(cp);
     }
   else if (bit_get(gdl_vx_mode, GDLR_VX_OATF))
     {

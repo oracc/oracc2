@@ -1,5 +1,6 @@
 #include <oraccsys.h>
-#include <gdl.h>
+#include <gdllib.h>
+#include "gdlr.h"
 #include "vx.h"
 #include "conll.h"
 
@@ -15,14 +16,14 @@ vxc_atf(List *w)
       if (!strcmp(np->name, "xcl:l"))
 	{
 	  const char *ref = vx_att(np, "ref");
-	  Node *gdl_np = hash_find(xmlid_h, (uccp)ref);
+	  Node *gdl_np = vx_top_node = hash_find(xmlid_h, (uccp)ref);
 	  if (conllo_text == OM_CATF)
 	    list_add(wl, gdl_render(gdl_np, vx_catf_config));
 	  else
 	    list_add(wl, gdl_render(gdl_np, vx_oatf_config));
 	}
     }
-  return list_join(wl, "");
+  return list_join(wl, " ");
 }
 
 static void

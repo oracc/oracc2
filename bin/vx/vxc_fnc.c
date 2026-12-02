@@ -1,5 +1,5 @@
 #include <oraccsys.h>
-#include <gdl.h>
+#include <gdllib.h>
 #include "vx.h"
 
 static void

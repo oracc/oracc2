@@ -112,11 +112,13 @@ unsigned char *
 gdl_render_str(unsigned const char *s, GDLR_config *c)
 {
   gdl_no_xml_ids = 1;
-  gdlparse_string(NULL, (char*)s);
+  gdlparse_init(tmem_init_mini(), gdl_GDL());
+  Tree *tp = gdlparse_string(NULL, (char*)s);
   unsigned char *ret = NULL;
-  if (tcurr)
+  if (tp)
     {
-      ret = gdl_render(tcurr->root->kids, c);
+      ret = gdl_render(tp->root->kids, c);
+      gdlparse_term();
     }
   return ret;
 }

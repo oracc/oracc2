@@ -9,6 +9,9 @@
 #define GDLR_VX_CATF	0x0020
 #define GDLR_VX_OATF	0x0040
 #define GDLR_VX_IDENTITY 0x0080
+
+extern Node *vx_top_node;
+
 typedef int (*gdlr_node_fnc)(Node *np, FILE *fp);
 typedef gdlr_node_fnc GDLR_config[128];
 extern int gdlr_orig_text(Node *c, FILE *fp);

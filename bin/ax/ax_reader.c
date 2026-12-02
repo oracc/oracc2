@@ -57,6 +57,8 @@ ax_read(const char *proj, enum axr_source from, void *list)
 		ax_files(proj, axr_pqx(atf));
 	      else
 		ax_files_static();
+	      if (atf_install)
+		ax_install(atf, rip->atf_len);
 	      ax_input(atf, rip->atf_len);
 	    }
 	  else

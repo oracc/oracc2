@@ -1,5 +1,7 @@
 #include <oraccsys.h>
-#include <gdl.h>
+#include <gdllib.h>
+#include <lng.h>
+
 #include "vx.h"
 
 int mixed_content = 0;
@@ -219,6 +221,11 @@ vx_load(const char *fn)
   vx_xtf_init();
   seen_h = hash_create(100);
   Tree *tp = tree_init();
+  GDL *gp = gdl_GDL();
+  tp->user = gp;
+  tcurr = tp;
+  gdlpool = pool_init();
+  gdl_lang_context = global_lang;
   tree_ns_default(tp, NS_XTF);
   tree_ns_declare(tp, NS_ATF);
   runexpat_omit_rp_wrap();

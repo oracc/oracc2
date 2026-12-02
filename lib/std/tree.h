@@ -121,4 +121,8 @@ extern Node *node_last(Node *np);
 extern void node_replace(Node *from, Node *to);
 extern Node *node_group(Node *rep, Node *first, Node *last);
 
+extern Treemem *tmem_init(void);
+extern Treemem *tmem_init_mini(void);
+extern void tmem_term(Treemem *tmem);
+
 #endif/*TREE_H_*/

@@ -53,7 +53,7 @@ extern struct atf_files atf_files;
 extern int odt_serial, status, exit_status;
 extern int val_flag, xml_to_stdout;
 
-extern int check_mode;
+extern int atf_install, check_mode;
 
 extern int harvest_notices, lem_autolem, lem_dynalem, lem_forms_raw,
   named_ents, perform_dsa, warn_unlemmatized;
@@ -76,6 +76,7 @@ extern void ax_gparse(Node *np, char *data);
 
 extern void ax_files(const char *prj, const char *pqx);
 extern void ax_files_static(void);
+extern void ax_install(char *atf, size_t len);
 extern void ax_input(char *atf, size_t len);
 
 extern struct xcl_context *ax_xcl(struct run_context *run, struct node *text);

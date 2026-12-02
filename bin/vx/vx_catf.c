@@ -1,5 +1,5 @@
 #include <oraccsys.h>
-#include <gdl.h>
+#include <gdllib.h>
 #include <lng.h>
 #include <roco.h>
 #include "vx.h"
@@ -91,7 +91,7 @@ vx_catf_init(void)
   (*vx_catf_config)[4] = gdlr_vx_flags;
   extern int gdl_no_xml_ids;
   lng_init();
-  gdl_init();
+  gdllib_init();
 }
 
 void

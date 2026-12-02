@@ -306,14 +306,6 @@ grf(x)(Node *np, FILE *fp)
   return 0;
 }
 
-#if 0
-void
-gdlr_ascii_funcs(GDLR_config *cp)
-{
-  (*cp)['o'] = ;
-}
-#endif
-
 static Prop *
 gdl_wf_deep_delim(Node *c)
 {

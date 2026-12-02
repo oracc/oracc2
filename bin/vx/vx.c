@@ -1,4 +1,5 @@
 #include <oraccsys.h>
+#include <lng.h>
 #include "vx.h"
 
 int blank_lines = 0, s_words = 0;
@@ -10,10 +11,17 @@ int
 main(int argc, char *const *argv)
 {
   gdl_flex_debug = gdldebug = 0;
-  gdl_unicode = 1;
   setlocale(LC_ALL, ORACC_LOCALE);
   mesg_init();
+  lang_init();
+  langtag_init();
+  struct lang_context *x = lang_switch(NULL,"sux",NULL,NULL,0);
+  global_lang = calloc(1, sizeof(struct lang_context));
+  *global_lang = *x;
   options(argc, argv, "bcCIOt:");
+
+  if (conllo_text == OM_CATF || output_mode == OM_CATF)
+    gdl_CDLI();
 
   if (!output_mode)
     output_mode = OM_IDENTITY;

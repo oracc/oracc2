@@ -2,7 +2,8 @@
 #define VX_H_
 #include <hash.h>
 #include <tree.h>
-#include <gdl.h>
+#include <gdllib.h>
+#include <gdlr.h>
 #include <xml.h>
 #include <runexpat.h>
 
@@ -104,5 +105,6 @@ extern void vx_oatf_init(void);
 unsigned char *utf2atf(const unsigned char *src);
 
 extern GDLR_config *vx_catf_config;
+extern struct map *g_o_type (register const char *str, size_t len);
 
 #endif/*VX_H_*/

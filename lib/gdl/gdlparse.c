@@ -168,6 +168,7 @@ gdlparse_init(Treemem *tm, GDL *gp)
   assert(gp != NULL);
   tcurr = tree_init_mem(tm);
   tcurr->user = gp;
+  gdlpool = tm_pool(tcurr);
   (void)tree_root(tcurr, NS_GDL, "g:gdl", 1, NULL);
   /* lang_switch uses memo_auto so for the global_lang we clone it into persistent mem */
   struct lang_context *x = lang_switch(NULL,word_lang_tag,NULL,NULL,0);
