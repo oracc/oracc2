@@ -29,7 +29,7 @@ typedef enum omode
 
 extern Omode conllo_text;
 
-extern int blank_lines;
+extern int blank_lines, conll_lines;
 
 typedef void (*vx_attr_fnc)(Node *np, const char **atts);
 extern vx_attr_fnc vx_attr_p;

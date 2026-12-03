@@ -154,7 +154,7 @@ conll_dump(Conll_run *r, FILE *fp)
       if (xcl)
 	{
 	  const char *line_is_unit = prop_val(xcl, "line-is-unit");
-	  if (line_is_unit)
+	  if (line_is_unit || conll_lines)
 	    fputs("# conllo_mode = lines\n", fp);
 	  else if (!missing_xcl_warnings++)
 	    fputs("# conllo_mode = sentences\n", fp);

@@ -2,16 +2,16 @@
 #include <lng.h>
 #include "vx.h"
 
-int blank_lines = 0, s_words = 0;
+int blank_lines = 0, conll_lines = 0, s_words = 0, verbose = 0;
 Omode conllo_text = 0;
 Omode output_mode = 0;
 const char *translation_fn = NULL;
 
-void
-vx_one()
+static void
+vx_one(const char *f)
 {
   mesg_init();
-  Tree *tp = vx_load(argv[optind]);
+  Tree *tp = vx_load(f);
 
   switch (output_mode)
     {
@@ -31,7 +31,7 @@ vx_one()
 
   mesg_print(stderr);
   mesg_term();
-  tree_free(tp);
+  tree_term(tp);
 }
 
 int
@@ -45,7 +45,7 @@ main(int argc, char *const *argv)
   struct lang_context *x = lang_switch(NULL,"sux",NULL,NULL,0);
   global_lang = calloc(1, sizeof(struct lang_context));
   *global_lang = *x;
-  options(argc, argv, "bcCIoOt:v");
+  options(argc, argv, "bcCIloOt:v");
 
   if (conllo_text == OM_CATF || output_mode == OM_CATF)
     {
@@ -77,6 +77,8 @@ main(int argc, char *const *argv)
     }
   else
     {
+#define _MAX_LINE 2048
+      char *line, linebuf[_MAX_LINE];
       while ((line = fgets(linebuf,_MAX_LINE,stdin)))
 	{
 	  if (line[strlen(line)-1] == '\n' || feof(stdin))
@@ -88,8 +90,8 @@ main(int argc, char *const *argv)
 		  char *at = strchr(line, '@');
 		  if (at)
 		    *at = '\0';
-		  const char *fn = expand(NULL,line,"xtf");
-		  if (!r_access || !access(fn, R_OK))
+		  char *fn = expand(NULL,line,"xtf");
+		  if (!access(fn, R_OK))
 		    {
 		      vx_one(fn);
 		      free(fn);
@@ -120,6 +122,9 @@ opts(int opt, const char *arg)
       break;
     case 'C':
       output_mode = OM_CATF;
+      break;
+    case 'l':
+      conll_lines = 1;
       break;
     case 'o':
       conllo_text = OM_OATF;

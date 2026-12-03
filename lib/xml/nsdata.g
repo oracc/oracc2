@@ -18,6 +18,8 @@ struct nsdata;
 "http://oracc.org/ns/bib/1.0","b",NS_BIB
 "http://www.w3.org/1999/xhtml","xh",NS_HTM
 "http://www.w3.org/XML/1998/namespace","xml",NS_XML
+"http://www.w3.org/1999/xlink","xl",NS_XLINK
+"http://www.w3.org/2001/XInclude","xi",NS_XINCLUDE
 atf,"http://oracc.org/ns/atf/1.0",NS_ATF
 c,"http://oracc.org/ns/cbd/1.0",NS_CBD
 xff,"http://oracc.org/ns/xff/1.0",NS_XFF
@@ -31,7 +33,9 @@ cfy,"http://oracc.org/ns/cfy/1.0",NS_CFY
 inl,"http://oracc.org/ns/inl/1.0",NS_INL
 b,"http://oracc.org/ns/bib/1.0",NS_BIB
 xh,"http://www.w3.org/1999/xhtml",NS_HTM
+"xi","http://www.w3.org/2001/XInclude",NS_XINCLUDE
 xml,"http://www.w3.org/XML/1998/namespace",NS_XML
+xl,"http://www.w3.org/1999/xlink",NS_XLINK
 %%
 void
 nsdata_set_key_data(NSdata **np)
