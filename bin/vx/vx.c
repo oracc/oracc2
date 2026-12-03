@@ -1,11 +1,14 @@
 #include <oraccsys.h>
 #include <lng.h>
 #include "vx.h"
+#include "conll.h"
 
 int blank_lines = 0, conll_lines = 0, s_words = 0, verbose = 0;
 Omode conllo_text = 0;
 Omode output_mode = 0;
 const char *translation_fn = NULL;
+
+FILE *conllo_fp;
 
 static void
 vx_one(const char *f)
@@ -22,7 +25,7 @@ vx_one(const char *f)
       vx_identity(tp, stdout);
       break;
     case OM_CONLLO:
-      vx_conllo(tp, stdout);
+      vx_conllo(tp, conllo_fp);
       break;
     default:
       fprintf(stderr, "vx: no output method for output_mode = %d\n", output_mode);
@@ -65,7 +68,8 @@ main(int argc, char *const *argv)
       vx_attr_p = vx_attr_xmlid;
       xmlid_h = hash_create(1024);
       vx_epsd_init();
-      vx_epsd_init();
+      conllo_fp = stdout;
+      conll_dump_global(conllo_fp);
       break;
     default:
       ;

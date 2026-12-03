@@ -21,6 +21,7 @@ typedef struct conll_doc
   const char *doc_nm;
   const char *atff;
   const char *project;
+  const char *mode;
   struct conll_sent *sents;
   int nsents;
   int sindex;
@@ -105,5 +106,8 @@ extern Conll_sent *conll_sent(Conll_doc *d, size_t nwords);
 extern Conll_word *conll_word(Conll_sent *s);
 
 extern void conll_dump(Conll_run *r, FILE *fp);
+extern void conll_dump_global(FILE *fp);
+extern void conll_dump_dochead(Conll_doc *d, FILE *fp);
+extern void conll_dump_word(Conll_word *w, FILE *fp);
 
 #endif/*CONLL_H_*/

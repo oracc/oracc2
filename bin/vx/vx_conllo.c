@@ -44,7 +44,7 @@ vxc_tra(Node *np, FILE *fp)
 }
 
 void
-vxc_words(Conll_sent *s, List *wl)
+vxc_words(Conll_sent *s, List *wl, FILE *fp)
 {
   Node *lp;
   for (lp = list_first(wl); lp; lp = list_next(wl))
@@ -120,12 +120,14 @@ vxc_words(Conll_sent *s, List *wl)
 	}
       else if (w->dis)
 	conll_misc(w, "LId", w->dis);
+
+      conll_dump_word(w, fp);
     }
 }
 
 /* In CoNLL-O lines mode each line masquerades as a sentence */
 void
-vxc_lines(Conll_doc *d, Node **snp, Node **tnp)
+vxc_lines(Conll_doc *d, Node **snp, Node **tnp, FILE *fp)
 {
   extern int s_words;
   int i;
@@ -163,12 +165,12 @@ vxc_lines(Conll_doc *d, Node **snp, Node **tnp)
 	  fclose(trap);
 	}
 
-      vxc_words(s, w);
+      vxc_words(s, w, fp);
     }
 }
 
 void
-vxc_sentences(Conll_doc *d, Node **snp, Node **tnp)
+vxc_sentences(Conll_doc *d, Node **snp, Node **tnp, FILE *fp)
 {
   extern int s_words;
   int i;
@@ -193,7 +195,7 @@ vxc_sentences(Conll_doc *d, Node **snp, Node **tnp)
 	  fclose(trap);
 	}
 
-      vxc_words(s, w);
+      vxc_words(s, w, fp);
     }
 }
 
@@ -261,7 +263,7 @@ vxc_tnodes(Tree *tp, int *ntp)
 }
 
 void
-vxc_doc(Conll_run *r, Tree *tp)
+vxc_doc(Conll_run *r, Tree *tp, FILE *fp)
 {
   int ntran;
   Node *tlit = vx_component(tp, "composite");
@@ -276,17 +278,35 @@ vxc_doc(Conll_run *r, Tree *tp)
       d->start = tlit;
       d->atff = vx_att(tp->root, "atff");
       d->project = vx_att(tlit, "project");
+
+      Node *xcl = vx_component(d->tree, "xcl:xcl");
+      if (xcl)
+	{
+	  const char *line_is_unit = prop_val(xcl, "line-is-unit");
+	  if (line_is_unit || conll_lines)
+	    d->mode = "lines";
+	  else
+	    d->mode = "sentences";
+	}
+      else
+	{
+	  fprintf(stderr, "vx: no xcl found in %s\n", d->atff);
+	  return;
+	}
+      
+      conll_dump_dochead(d, fp);
+
       if (conll_lines)
 	{
 	  Node **lnodes = vxc_lnodes(tp, &d->nsents);
 	  Node **tnodes = vxc_tnodes(tp, &ntran);
-	  vxc_lines(d, lnodes, tnodes);
+	  vxc_lines(d, lnodes, tnodes, fp);
 	}
       else
 	{
 	  Node **snodes = vxc_snodes(tp, &d->nsents);
 	  Node **tnodes = vxc_tnodes(tp, &ntran);
-	  vxc_sentences(d, snodes, tnodes);
+	  vxc_sentences(d, snodes, tnodes, fp);
 	}
     }
 }
@@ -295,7 +315,7 @@ void
 vx_conllo(Tree *tp, FILE *fp)
 {
   Conll_run *r = conll_init();
-  vxc_doc(r, tp);
-  conll_dump(r, fp);
+  vxc_doc(r, tp, fp);
+  /*conll_dump(r, fp);*/
   conll_term(r);
 }
