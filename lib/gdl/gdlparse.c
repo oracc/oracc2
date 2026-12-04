@@ -190,7 +190,9 @@ gdlparse_reset(void)
   tree_term(tcurr);
   tcurr = tree_init_mem(tm);
   tcurr->user = gdl_GDL_reset(tgp);
+  gdlpool = tm_pool(tcurr);
   (void)tree_root(tcurr, NS_GDL, "g:gdl", 1, NULL);
+  gdl_lang_context = global_lang;
   gdl_balance_init();
   gdl_modq_init();
 }

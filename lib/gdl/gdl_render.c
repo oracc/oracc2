@@ -111,14 +111,32 @@ gdl_render(Node *np, GDLR_config *c)
 unsigned char *
 gdl_render_str(unsigned const char *s, GDLR_config *c)
 {
+  static Tree *grs_tcurr = NULL;
+
+  if (!s && !c)
+    {
+      if (grs_tcurr)
+	{
+	  tree_term(grs_tcurr);
+	  grs_tcurr = NULL;
+	}
+      return NULL;
+    }
   gdl_no_xml_ids = 1;
-  gdlparse_init(tmem_init_mini(), gdl_GDL());
+  if (!grs_tcurr)
+    {
+      gdlparse_init(tmem_init_mini(), gdl_GDL());
+      grs_tcurr = tcurr;
+    }
+  else
+    tcurr = grs_tcurr;
   Tree *tp = gdlparse_string(NULL, (char*)s);
   unsigned char *ret = NULL;
   if (tp)
     {
       ret = gdl_render(tp->root->kids, c);
-      gdlparse_term();
+      gdlparse_reset();      
+      grs_tcurr = tcurr;
     }
   return ret;
 }
