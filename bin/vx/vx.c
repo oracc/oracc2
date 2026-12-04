@@ -6,7 +6,8 @@
 int blank_lines = 0, conll_lines = 0, s_words = 0, verbose = 0;
 Omode conllo_text = 0;
 Omode output_mode = 0;
-const char *translation_fn = NULL;
+const char *files_fn = NULL, *translation_fn = NULL;
+const char *error_fn = NULL, *vxout_fn = NULL;
 
 FILE *conllo_fp;
 
@@ -14,6 +15,10 @@ static void
 vx_one(const char *f)
 {
   mesg_init();
+
+  if (OM_CONLLO == output_mode)
+    xmlid_h = hash_create(1024);
+  
   Tree *tp = vx_load(f);
 
   switch (output_mode)
@@ -26,6 +31,7 @@ vx_one(const char *f)
       break;
     case OM_CONLLO:
       vx_conllo(tp, conllo_fp);
+      hash_free(xmlid_h, NULL);
       break;
     default:
       fprintf(stderr, "vx: no output method for output_mode = %d\n", output_mode);
@@ -48,8 +54,26 @@ main(int argc, char *const *argv)
   struct lang_context *x = lang_switch(NULL,"sux",NULL,NULL,0);
   global_lang = calloc(1, sizeof(struct lang_context));
   *global_lang = *x;
-  options(argc, argv, "bcCIloOt:v");
+  options(argc, argv, "bcCe::f:IloOt:vx::");
 
+  if (error_fn)
+    {
+      if (!(stderr = freopen(error_fn, "w", stderr)))
+	{
+	  perror(error_fn);
+	  exit(1);
+	}
+    }
+
+  if (vxout_fn)
+    {
+      if (!(stdout = freopen(vxout_fn, "w", stdout)))
+	{
+	  perror(vxout_fn);
+	  exit(1);
+	}
+    }
+  
   if (conllo_text == OM_CATF || output_mode == OM_CATF)
     {
       vx_catf_init();
@@ -66,7 +90,6 @@ main(int argc, char *const *argv)
     {
     case OM_CONLLO:
       vx_attr_p = vx_attr_xmlid;
-      xmlid_h = hash_create(1024);
       vx_epsd_init();
       conllo_fp = stdout;
       conll_dump_global(conllo_fp);
@@ -77,15 +100,43 @@ main(int argc, char *const *argv)
 
   if (argv[optind])
     {
-      vx_one(argv[optind]);
+      if (access(argv[optind], R_OK))
+	{
+	  if (strchr(argv[optind], ':'))
+	    {
+	      char *fn = expand(NULL, argv[optind], "xtf");
+	      if (!access(fn, R_OK))
+		vx_one(fn);
+	      else
+		fprintf(stderr, "vx: no such file %s\n", fn);
+	    }
+	  else
+	    {
+	      fprintf(stderr, "vx: no such file %s\n", argv[optind]);
+	      exit(1);
+	    }
+	}
+      else
+	vx_one(argv[optind]);
     }
   else
     {
 #define _MAX_LINE 2048
       char *line, linebuf[_MAX_LINE];
-      while ((line = fgets(linebuf,_MAX_LINE,stdin)))
+      FILE *files_fp;
+      if (files_fn)
 	{
-	  if (line[strlen(line)-1] == '\n' || feof(stdin))
+	  if (!(files_fp = fopen(files_fn, "r")))
+	    {
+	      perror(files_fn);
+	      exit(1);
+	    }	  
+	}
+      else
+	files_fp = stdin;
+      while ((line = fgets(linebuf,_MAX_LINE,files_fp)))
+	{
+	  if (line[strlen(line)-1] == '\n' || feof(files_fp))
 	    {
 	      if ('\n' == line[strlen(line)-1])
 		line[strlen(line)-1] = '\0';
@@ -97,8 +148,12 @@ main(int argc, char *const *argv)
 		  char *fn = expand(NULL,line,"xtf");
 		  if (!access(fn, R_OK))
 		    {
+		      if (verbose)
+			{
+			  currmem(stderr);
+			  fprintf(stderr, "\t%s\n", line);
+			}
 		      vx_one(fn);
-		      free(fn);
 		    }
 		}
 	      else
@@ -111,6 +166,9 @@ main(int argc, char *const *argv)
 	    }
 	}
     }
+#if HASH_DEBUG
+  hash_end_debug();
+#endif
 }
 
 int
@@ -126,6 +184,12 @@ opts(int opt, const char *arg)
       break;
     case 'C':
       output_mode = OM_CATF;
+      break;
+    case 'e':
+      error_fn = arg ? arg : "vx.err";
+      break;
+    case 'f':
+      files_fn = arg;
       break;
     case 'l':
       conll_lines = 1;
@@ -143,7 +207,11 @@ opts(int opt, const char *arg)
       translation_fn = arg;
       break;
     case 'v':
+      currmem_brief = 1;
       ++verbose;
+      break;
+    case 'x':
+      vxout_fn = arg ? arg : "vx.conll";
       break;
     default:
       return 1;

@@ -316,6 +316,6 @@ vx_conllo(Tree *tp, FILE *fp)
 {
   Conll_run *r = conll_init();
   vxc_doc(r, tp, fp);
-  /*conll_dump(r, fp);*/
+  fputs("\n", fp);
   conll_term(r);
 }

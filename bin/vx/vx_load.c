@@ -243,5 +243,6 @@ vx_load(const char *fn)
       tree_root_append(tp, tr_tp->root);
       tree_ns_merge(tp, tr_tp->ns_used);
     }
+  tcurr = NULL;
   return tp;
 }
