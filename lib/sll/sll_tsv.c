@@ -51,7 +51,7 @@ sll_init_t(const char *project, const char *name)
   
       if (sll_trace)
 	fprintf(stderr, "sll: slurped %s\n", tsv_file);
-      h = hash_create(1024);
+      h = hash_create(16384);
       for (p = tsv_data; *p; )
 	{
 	  unsigned char *k = p, *v = NULL;
