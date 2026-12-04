@@ -25,6 +25,7 @@ typedef void hash_free_func(void *);
 
 #if HASH_DEBUG
 extern FILE *hash_debug_fp;
+extern void hash_end_debug(void);
 #endif
 
 #define SEGMENT_SIZE		(Int)1024
@@ -76,7 +77,13 @@ extern long HashAccesses, HashCollisions;
 
 extern void hash_acc (Hash *htab, const unsigned char *key, uintptr_t data);
 extern  void hash_add (Hash *htab, const unsigned char *key, void *data);
-extern  Hash *hash_create (Unsigned32 count);
+#if HASH_DEBUG
+extern  Hash *hash_create_dbg (Unsigned32 count, const char *fl, int ln);
+#define hash_create(x) hash_create_dbg(x,__FILE__,__LINE__)
+#else
+#define hash_create hash_createx
+#endif
+extern  Hash *hash_createx (Unsigned32 count);
 extern  void hash_exec (Hash *htab, void (*fnc)(void *));
 extern  void hash_exec_user (Hash *htab, void (*fnc)(void *, void *), void *user);
 extern  void hash_exec_user_key (Hash *htab, void (*fnc)(const unsigned char *, void*), void *user);
@@ -98,5 +105,4 @@ extern  Hash *hash_from_var_char_star(const char *required, ...);
 extern void hash_merge(Hash *into, Hash *from);
 extern const void **hash_vals (Hash *htab);
 extern const void **hash_vals2 (Hash *htab, int *nvals);
-
 #endif /*HASH_H_*/

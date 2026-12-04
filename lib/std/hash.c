@@ -37,7 +37,7 @@ hash_add (Hash *htab, const unsigned char *key, void *data)
   if (q != NULL)
     {
 #if HASH_DEBUG
-      fprintf (hash_debug_fp, "[hash_add] Table %lx, %s found at %lx\n", htab, key, q);
+      fprintf (hash_debug_fp, "[hash_add] Table %p, %s found at %p\n", (void*)htab, key, (void*)q);
 #endif
       if (htab->freeable_data)
 	free (q->data);
@@ -45,7 +45,7 @@ hash_add (Hash *htab, const unsigned char *key, void *data)
       return;
     }
 #if HASH_DEBUG
-  fprintf (hash_debug_fp, "[hash_add] Table %lx, adding %s at %lx\n", htab, key, *p);
+  fprintf (hash_debug_fp, "[hash_add] Table %p, adding %s at %p\n", (void*)htab, key, (void*)p);
 #endif
   *p = malloc (sizeof (Hash_element));
   (*p)->key = key;
@@ -83,10 +83,30 @@ long HashAccesses, HashCollisions;
 
 #if HASH_DEBUG
 FILE *hash_debug_fp = NULL;
-#endif
- 
 Hash *
-hash_create (Unsigned32 count)
+hash_create_dbg(Unsigned32 count, const char *fl, int ln)
+{
+  if (NULL == hash_debug_fp)
+    {
+      if (!(hash_debug_fp = fopen ("hash.dbg", "w")))
+	{
+	  perror("hash.dbg");
+	  exit(1);
+	}
+      setvbuf (hash_debug_fp, NULL, _IONBF, 0);
+    }
+
+  Hash *tmp = hash_createx(count);
+
+  fprintf (hash_debug_fp, "[hash_create@%s:%d] Table %p Count %u maxp %d SegmentCount %d\n",
+	   fl, ln, (void*)tmp, count, (int)tmp->maxp, (int)tmp->segment_count);
+
+  return tmp;
+}
+#endif
+
+Hash *
+hash_createx (Unsigned32 count)
 {
   Unsigned32 i;
   Hash *tmp;
@@ -117,15 +137,6 @@ hash_create (Unsigned32 count)
   tmp->min_load_factor = 1;
   tmp->max_load_factor = DEFAULT_MAX_LOAD_FACTOR;
 
-#if HASH_DEBUG
-  if (NULL == hash_debug_fp)
-    {
-      hash_debug_fp = xfopen ("hash.dbg", "w");
-      setvbuf (hash_debug_fp, NULL, _IONBF, 0);
-    }
-  fprintf (hash_debug_fp, "[hash_create] Table %lx Count %u maxp %d SegmentCount %d\n",
-	    tmp, count, (int)tmp->maxp, (int)tmp->segment_count);
-#endif
 #if HASH_STATISTICS
   HashAccesses = HashCollisions = 0;
 #endif
@@ -205,11 +216,20 @@ hash_free2 (Hash *htab, void (*keyfnc)(void *), void (*datfnc)(void *))
 		HashAccesses, HashCollisions);
 #endif
     }
-#if HASH_DEBUG
-  xfclose ("hash.dbg", hash_debug_fp);
+#if xHASH_DEBUG
+  fclose (hash_debug_fp);
   hash_debug_fp = NULL;
 #endif
 }
+
+#if HASH_DEBUG
+void
+hash_end_debug(void)
+{
+  fclose (hash_debug_fp);
+  hash_debug_fp = NULL;
+}
+#endif
 
 void
 hash_xfree (void *vp)
@@ -233,8 +253,8 @@ _hash_hash (Hash *htab, const unsigned char *key)
     address = MOD (h, (htab->maxp << 1));	/* h % (2*htab->maxp)	*/
 
 #if HASH_DEBUG
-  fprintf (hash_debug_fp, "[_hash_hash] Table %lx key %s hashes to %ld and address %ld\n",
-    htab, key, h, address);
+  fprintf (hash_debug_fp, "[_hash_hash] Table %p key %s hashes to %ld and address %ld\n",
+	   (void*)htab, key, h, address);
 #endif
 
   return address;
@@ -253,7 +273,7 @@ _hash_expand (Hash *htab)
   if (htab->maxp + htab->p < MUL (DIRECTORY_SIZE, SEGMENT_SIZE))
     {
 #if HASH_DEBUG
-      fprintf (hash_debug_fp, "[_hash_expand] Table %lx expanded\n", htab);
+      fprintf (hash_debug_fp, "[_hash_expand] Table %p expanded\n", (void*)htab);
 #endif
       /* Locate the bucket to be split */
       OldSegmentDir = DIV (htab->p, SEGMENT_SIZE);
@@ -312,11 +332,11 @@ _hash_expand (Hash *htab)
   else
     {
       /* this can't be allowed to return--it creates an infinite loop */
+#if HASH_DEBUG
+      fprintf (hash_debug_fp, "[_hash_expand] Table %p not expanded; table full\n", (void*)htab);
+#endif
       fprintf(stderr,"_hash_expand: hash table is full. stop.\n");
       exit(-1);
-#if HASH_DEBUG
-     fprintf (hash_debug_fp, "[_hash_expand] Table %lx not expanded\n", htab);
-#endif
     }
 }
 
