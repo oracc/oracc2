@@ -101,7 +101,6 @@ vx_catf_init(void)
   (*vx_catf_config)[2] = gdlr_vxc_openers;
   (*vx_catf_config)[3] = gdlr_vxc_closers;
   (*vx_catf_config)[4] = gdlr_vx_flags;
-  extern int gdl_no_xml_ids;
   lng_init();
   gdllib_init();
 }

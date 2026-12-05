@@ -129,26 +129,14 @@ gvl_set_lookup_ptr(gvl_lookup_ptr p)
 }
 
 void
-gvl_wrapup(const char *name)
+gvl_wrapup(void)
 {
-#if 0
-  if (!name)
-    {
-      gvl_i_term("voidsl");
-      gvl_void_messages = 0;
-    }
-  else
-#else
-    {
-      int i;
-      for (i = 0; i < ngvl_checkers; ++i)
-	if (gvl_checkers[i])
-	  gvl_i_term(gvl_checkers[i]);
-      sl = NULL;
-    }
-#endif
-  if (!sl)
-    sll_set_sl(NULL);
+  int i;
+  for (i = 0; i < ngvl_checkers; ++i)
+    if (gvl_checkers[i])
+      gvl_i_term(gvl_checkers[i]);
+  sl = NULL;
+  sll_set_sl(NULL);
   if (gvl_checkers)
     {
       free(gvl_checkers);

@@ -14,14 +14,14 @@ extern Hash *sll_sl;
 extern const char *oraccd;
 extern Pool *sllpool;
 static Hash *h = NULL;
-
+static unsigned char *tsv_data = NULL;
 static List *ltsv;
 
 Hash *
 sll_init_t(const char *project, const char *name)
 {
   char *tsv_file;
-  unsigned char *tsv_data = NULL, *p;
+  unsigned char *p;
   ssize_t fsiz;
 
   sll_init();
@@ -95,6 +95,8 @@ sll_term_t(Hash *h)
   if (h)
     hash_free(h, NULL);
   list_free(ltsv, free);
+  if (tsv_data)
+    free(tsv_data);
   sll_term();
 }
 

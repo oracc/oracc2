@@ -167,7 +167,8 @@ main(int argc, char *const *argv)
 	}
     }
 
-  lng_term();
+  gdllib_term();
+  gvl_wrapup();
 
   if (conllo_text == OM_CATF || output_mode == OM_CATF)
     vx_catf_term();

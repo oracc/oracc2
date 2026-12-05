@@ -167,8 +167,10 @@ grf(n)(Node *np, FILE *fp)
 	    gdlr_node(n, fp);
 	}
     }
-  else
+  else if (np->text)
     fputs(np->text, fp);
+  else
+    mesg_verr(np->mloc, "NULL kids/text in g:n");
   return 0;
 }
 
