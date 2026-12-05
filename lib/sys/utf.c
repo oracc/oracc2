@@ -133,19 +133,6 @@ u_isupper(const unsigned char *g)
     return isupper(*g);
 }
 
-#if 0
-unsigned char *
-utf2atf(const unsigned char *src)
-{
-  size_t mylen = 0;
-  wchar_t *wc = utf2wcs(src,&mylen);
-  if (wc)
-    return wcs2atf(wc,mylen);
-  else
-    return NULL;
-}
-#endif
-
 wchar_t
 utf1char(const unsigned char *src,size_t *len)
 {

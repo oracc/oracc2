@@ -150,6 +150,7 @@ main(int argc, char *const *argv)
 		    {
 		      if (verbose)
 			{
+			  fputs("mem: ", stderr);
 			  currmem(stderr);
 			  fprintf(stderr, "\t%s\n", line);
 			}
@@ -166,6 +167,10 @@ main(int argc, char *const *argv)
 	    }
 	}
     }
+
+  if (conllo_text == OM_CATF || output_mode == OM_CATF)
+    vx_catf_term();
+
 #if HASH_DEBUG
   hash_end_debug();
 #endif

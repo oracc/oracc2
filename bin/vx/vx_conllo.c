@@ -80,7 +80,8 @@ vxc_words(Conll_sent *s, List *wl, FILE *fp)
 	  w->p.SENSEID = vx_epsd_sid(cgspe);
 	  w->p.LEMMAC = vx_epsd_ucun(w->c.LEMMA);
 	  w->p.FORMC = vx_epsd_ucun(w->c.FORM);
-	  w->p.BASEC = vx_epsd_ucun(w->p.BASE);
+	  if (w->p.BASE)
+	    w->p.BASEC = vx_epsd_ucun(w->p.BASE);
 	}
       else
 	{

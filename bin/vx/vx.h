@@ -101,6 +101,7 @@ extern vx_catf_fnc vxc_itr;
 
 extern void vx_catf(Tree *tp, FILE *fp);
 extern void vx_catf_init(void);
+extern void vx_catf_term(void);
 extern void vx_oatf_init(void);
 unsigned char *utf2atf(const unsigned char *src);
 

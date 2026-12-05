@@ -6,6 +6,8 @@
 
 GDLR_config *vx_catf_config;
 
+static Pool *p_catf = NULL;
+static Hash *h_catf_bad = NULL;
 static Hash *h_catf = NULL;
 static Hash *h_catf_sn = NULL;
 static Roco *r_catf = NULL;
@@ -28,8 +30,12 @@ gdlr_catf_text(Node *np, FILE *fp)
 		  uccp lc = utf_lcase((uccp)np->text);
 		  if (!(catf = hash_find(h_catf_sn, (uccp)lc)))
 		    {
-		      mesg_verr(np->mloc, "sign %s not found in C-ATF map\n", np->text);
-		      catf = (ccp)utf2atf((uccp)np->text);
+		      /*mesg_verr(np->mloc, "sign %s not found in C-ATF map\n", np->text);*/
+		      ucp new_catf = utf2atf((uccp)np->text);
+		      ucp ptext = pool_copy((uccp)np->text, p_catf);
+		      hash_add(h_catf_sn, ptext, (void*)(catf = (ccp)pool_copy(new_catf, p_catf)));
+		      hash_add(h_catf_bad, ptext, (void*)catf);
+		      free(new_catf); /* new_catf was created via open_mem_stream */
 		    }
 		}
 	      fputs(catf, fp);
@@ -39,8 +45,12 @@ gdlr_catf_text(Node *np, FILE *fp)
 	      const char *catf = hash_find(h_catf, (uccp)np->text);
 	      if (!catf)
 		{
-		  mesg_verr(np->mloc, "text %s not in C-ATF map\n", np->text);
-		  catf = (ccp)utf2atf((uccp)np->text);
+		  /*mesg_verr(np->mloc, "text %s not in C-ATF map\n", np->text);*/
+		  ucp new_catf = utf2atf((uccp)np->text);
+		  ucp ptext = pool_copy((uccp)np->text, p_catf);
+		  hash_add(h_catf, ptext, (void*)(catf = (ccp)pool_copy(new_catf, p_catf)));
+		  hash_add(h_catf_bad, ptext, (void*)catf);
+		  free(new_catf); /* new_catf was created via open_mem_stream */
 		}
 	      fputs(catf, fp);
 	    }
@@ -61,7 +71,9 @@ vxc_load_map(void)
 	r_catf->rows[i][1] = r_catf->rows[i][0];
     }
   h_catf = roco_hash(r_catf);
+  h_catf_bad = hash_create(1024);
   h_catf_sn = hash_create(1024);
+  p_catf = pool_init();
   for (i = 0; i < r_catf->nlines; ++i)
     {
       if ('_' != *r_catf->rows[i][2])
@@ -92,6 +104,19 @@ vx_catf_init(void)
   extern int gdl_no_xml_ids;
   lng_init();
   gdllib_init();
+}
+
+void
+vx_catf_term(void)
+{
+  const char **bad = hash_keys(h_catf_bad);
+  int i;
+  for (i = 0; bad[i]; ++i)
+    fprintf(stderr, "cmap: %s => %s not in C-ATF map\n", bad[i], (char*)hash_find(h_catf_bad, (uccp)bad[i]));
+  hash_free(h_catf, NULL);
+  hash_free(h_catf_bad, NULL);
+  hash_free(h_catf_sn, NULL);
+  pool_term(p_catf);
 }
 
 void

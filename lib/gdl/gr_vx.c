@@ -4,6 +4,7 @@
 #include "gdlr.h"
 
 Node *vx_top_node = NULL;
+static int gdlr_vx_x(Node *np, FILE *fp);
 
 int
 gr_node_vx(Node *np, FILE *fp)
@@ -11,7 +12,25 @@ gr_node_vx(Node *np, FILE *fp)
   if ('g' == np->name[0])
     {
       gdlr_openers(np, fp);
-      (void)gr_funcs[np->name[3] ? np->name[3] : np->name[2]](np, fp);
+      if (!np->name[3])
+	(void)gr_funcs[(int)np->name[2]](np, fp);
+      else
+	{
+	  if (!strcmp(np->name, "g:gloss"))
+	    (void)gr_funcs['G'](np, fp);
+	  else if (strlen(np->name) == 4 && ('g' == np->name[3] || 'p' == np->name[3]))
+	    (void)gr_funcs[(int)np->name[3]](np, fp); /* g:gg | g:gp */
+	  else if (!strcmp(np->name, "g:nonw"))
+	    gdlr_vx_x(np, fp);
+	  else if (!strcmp(np->name, "g:sur"))
+	    {
+	      Node *k;
+	      for (k = np->kids; k; k = k->next)
+		gdlr_node(k, fp);
+	    }
+	  else
+	    mesg_verr(np->mloc, "gr_node_vx: unhandled g: node %s", np->name);
+	}
       gdlr_flags(np, fp);
       gdlr_closers(np, fp);
       if (np != vx_top_node)
@@ -21,6 +40,15 @@ gr_node_vx(Node *np, FILE *fp)
 	    fputs(d, fp);
 	}
     }
+  else if ('n' == np->name[0])
+    {
+      gdlr_openers(np, fp);
+      (void)gr_funcs[(int)np->name[2]](np, fp);
+      gdlr_flags(np, fp);
+      gdlr_closers(np, fp);
+    }
+  else
+    mesg_verr(np->mloc, "gr_node_vx: unhandled node %s", np->name);    
   return 0;
 }
 
@@ -153,6 +181,56 @@ gdlr_vxo_closers(Node *np, FILE *fp)
   return 0;
 }
 
+static int
+gdlr_vx_x(Node *np, FILE *fp)
+{
+  Prop *p = prop_find_kv(np->props, "g:type", NULL);
+  const char *type = p ? p->u.k->v : "";
+  if (!strcmp(type, "vari"))
+    {
+      fputs("(:", fp);
+      fputs(np->text, fp);
+      fputs(":) ", fp);
+    }
+  else if (!strcmp(type, "comment"))
+    {
+      fputs("(#", fp);
+      fputs(np->text, fp);
+      fputs("#) ", fp);      
+    }
+  else if (!strcmp(type, "dollar"))
+    {
+      fputs("($", fp);
+      fputs(np->text, fp);
+      fputs("$) ", fp);      
+    }
+  else if (!strcmp(type, "linebreak"))
+    {
+      fputs(" / ", fp);
+    }
+  else if (type)
+    {
+      mesg_verr(np->mloc, "gdrr_vx_x: unhandled g:x/g:nonw type `%s'\n", type);
+    }
+  else
+    {
+      if (!strcmp(np->text, "..."))
+	{
+	  gdlr_openers(np, fp);
+	  fputs("...", fp);
+	  gdlr_flags(np, fp);
+	  gdlr_closers(np, fp);
+	}
+      else
+	{
+	  fputs(" (", fp);
+	  fputs(np->text, fp);
+	  fputs(") ", fp);
+	}
+    }
+  return 0;
+}
+
 int
 gdlr_vx_flags(Node *np, FILE *fp)
 {
@@ -172,7 +250,7 @@ gdlr_vx_flags(Node *np, FILE *fp)
 GDLR_config *
 gdl_render_setup_vx(int gdl_vx_mode, gdlr_node_fnc textfunc)
 {
-  GDLR_config *cp = &gdlr_wfa_config /*gdlr_clone_fncs(&gr_wf_fncs)*/;
+  GDLR_config *cp = &gdlr_wfa_config;
   (*cp)[0] = gr_node_vx;
   if (textfunc)
     (*cp)[1] = textfunc;
