@@ -13,19 +13,14 @@ extern int sll_trace;
 extern Hash *sll_sl;
 extern const char *oraccd;
 extern Pool *sllpool;
-static Hash *h = NULL;
 static unsigned char *tsv_data = NULL;
-static List *ltsv;
+static Hash *sl_tsv_loaded = NULL;
+#define HTSVNM "##TSV##"
 
 Hash *
 sll_init_t(const char *project, const char *name)
 {
-  char *tsv_file;
-  unsigned char *p;
-  ssize_t fsiz;
-
-  sll_init();
-  sll_init_si();
+  Hash *h;
 
   /* Figure out the db and open it */
   if (!project)
@@ -35,15 +30,25 @@ sll_init_t(const char *project, const char *name)
   if (!name)
     name = "sl";
 
+  if (!sl_tsv_loaded)
+    sl_tsv_loaded = hash_create(1);
+  else if ((h = hash_find(sl_tsv_loaded, (uccp)project)))
+    return h;
+  else
+    hash_add(sl_tsv_loaded, (uccp)project, h);
+
+  char *tsv_file;
+  unsigned char *p;
+  ssize_t fsiz;
+  
+  sll_init();
+  sll_init_si();
   oraccd = oracc_home();
   tsv_file = (char *)pool_alloc(strlen(oraccd)+strlen("/pub/sl/") + strlen(project) + strlen("/sl.tsv") + 1, sllpool);
   sprintf(tsv_file, "%s/pub/%s/sl/sl.tsv", oraccd, project);
 
   const char *saved_file = file;
   tsv_data = slurp("sll", tsv_file, &fsiz);
-  if (!ltsv)
-    ltsv = list_create(LIST_SINGLE);
-  list_add(ltsv, tsv_data);
   if (tsv_data)
     {
       if (!sllpool)
@@ -52,6 +57,8 @@ sll_init_t(const char *project, const char *name)
       if (sll_trace)
 	fprintf(stderr, "sll: slurped %s\n", tsv_file);
       h = hash_create(16384);
+      hash_add(h, (uccp)HTSVNM, tsv_data);
+      
       for (p = tsv_data; *p; )
 	{
 	  unsigned char *k = p, *v = NULL;
@@ -93,11 +100,16 @@ void
 sll_term_t(Hash *h)
 {
   if (h)
-    hash_free(h, NULL);
-  list_free(ltsv, free);
-  if (tsv_data)
-    free(tsv_data);
-  sll_term();
+    {
+      char *tsv = hash_find(h, (uccp)HTSVNM);
+      free(tsv);
+      hash_free(h, NULL);
+    }
+  if (sl_tsv_loaded)
+    {
+      hash_free(sl_tsv_loaded, NULL);
+      sl_tsv_loaded = NULL;
+    }
 }
 
 unsigned char *
