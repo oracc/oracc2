@@ -39,7 +39,14 @@ roco_destroy(Roco *r)
   for (i = 0; i < r->nlines; ++i)
     free(r->rows[i]);
   free(r->rows);
-  free(r->lines);
+  if (r->lines)
+    free(r->lines);
+  if (r->mem)
+    free(r->mem);
+  if (r->fields)
+    hash_free(r->fields, NULL);
+  if (r->hdata)
+    hash_free(r->hdata, NULL);
   free(r);
 }
 
