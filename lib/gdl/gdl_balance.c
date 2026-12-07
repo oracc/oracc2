@@ -99,12 +99,31 @@ gdl_balance_init(void)
 void
 gdl_balance_term(void)
 {
-  stck_term(break_stack);
-  stck_term(state_stack);
-  stck_term(lang_stack);
-  memo_term(mgstck); mgstck = NULL;
-  memo_term(mlstck); mlstck = NULL;
-  break_stack = state_stack = lang_stack = NULL;
+  if (break_stack)
+    {
+      stck_term(break_stack);
+      break_stack = NULL;
+    }
+  if (state_stack)
+    {
+      stck_term(state_stack);
+      state_stack = NULL;
+    }
+  if (lang_stack)
+    {
+      stck_term(lang_stack);
+      lang_stack = NULL;
+    }
+  if (mgstck)
+    {
+      memo_term(mgstck);
+      mgstck = NULL;
+    }
+  if (mlstck)
+    {
+      memo_term(mlstck);
+      mlstck = NULL;
+    }
 }
 
 Gstck*

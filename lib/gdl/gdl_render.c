@@ -84,16 +84,6 @@ gdl_render_init(int gdl_mode_opts)
 }
 #endif
 
-#if 0
-void
-gdl_render_setup_wf(void)
-{
-  gdlr_wfa_config = gdl_render_init(GDLR_WF_INPUT|GDLR_TEXT_ASCII);
-  gdlr_wfc_config = gdl_render_init(GDLR_WF_INPUT|GDLR_TEXT_C10E);
-  gdlr_wfo_config = gdl_render_init(GDLR_WF_INPUT|GDLR_TEXT_ORIG);
-}
-#endif
-
 unsigned char *
 gdl_render(Node *np, GDLR_config *c)
 {
@@ -108,17 +98,30 @@ gdl_render(Node *np, GDLR_config *c)
   return (ucp)wf_buf;
 }
 
+void
+gdl_render_fp(Node *np, GDLR_config *c, FILE *fp)
+{
+  gr_funcs = c[0];
+  gdl_word_excisions = 0;
+  gdlr_node(np, fp);
+}
+
 unsigned char *
 gdl_render_str(unsigned const char *s, GDLR_config *c)
 {
   static Tree *grs_tcurr = NULL;
+  static GDL *grs_gdl = NULL;
 
   if (!s && !c)
     {
       if (grs_tcurr)
 	{
+	  tcurr = grs_tcurr;
+	  tmem_term(grs_tcurr->tm);
 	  tree_term(grs_tcurr);
-	  grs_tcurr = NULL;
+	  gdl_GDL_free(grs_gdl);
+	  grs_gdl = NULL;
+	  tcurr = grs_tcurr = NULL;
 	}
       return NULL;
     }
@@ -127,6 +130,7 @@ gdl_render_str(unsigned const char *s, GDLR_config *c)
     {
       gdlparse_init(tmem_init_mini(), gdl_GDL());
       grs_tcurr = tcurr;
+      grs_gdl = tcurr->user;
     }
   else
     tcurr = grs_tcurr;
@@ -138,6 +142,7 @@ gdl_render_str(unsigned const char *s, GDLR_config *c)
       gdlparse_reset();      
       grs_tcurr = tcurr;
     }
+  
   return ret;
 }
 

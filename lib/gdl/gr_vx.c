@@ -48,7 +48,11 @@ gr_node_vx(Node *np, FILE *fp)
       gdlr_closers(np, fp);
     }
   else
-    mesg_verr(np->mloc, "gr_node_vx: unhandled node %s", np->name);    
+    mesg_verr(np->mloc, "gr_node_vx: unhandled node %s", np->name);
+
+  if ('w' == np->name[2] && np->next)
+    fputc(' ', fp);
+  
   return 0;
 }
 
