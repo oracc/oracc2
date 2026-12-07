@@ -4,6 +4,7 @@
 #include "gdlr.h"
 
 Node *vx_top_node = NULL;
+static int gdlr_vx_g(Node *np, FILE *fp);
 static int gdlr_vx_x(Node *np, FILE *fp);
 
 int
@@ -19,7 +20,7 @@ gr_node_vx(Node *np, FILE *fp)
 	  if (!strcmp(np->name, "g:gloss"))
 	    (void)gr_funcs['G'](np, fp);
 	  else if (strlen(np->name) == 4 && ('g' == np->name[3] || 'p' == np->name[3]))
-	    (void)gr_funcs[(int)np->name[3]](np, fp); /* g:gg | g:gp */
+	    gdlr_vx_g(np, fp); /*(void)gr_funcs[(int)np->name[3]](np, fp);*/ /* g:gg | g:gp */
 	  else if (!strcmp(np->name, "g:nonw"))
 	    gdlr_vx_x(np, fp);
 	  else if (!strcmp(np->name, "g:sur"))
@@ -182,6 +183,56 @@ gdlr_vxo_closers(Node *np, FILE *fp)
 
   if (c)
     fputs(c, fp);
+  return 0;
+}
+
+static int
+gdlr_vx_g(Node *np, FILE *fp)
+{
+  Prop *p = prop_find_kv(np->props, "g:type", NULL);
+  if (p)
+    {
+      if (!strcmp(p->u.k->v, "correction"))
+	{
+	  gdlr_node(np->kids, fp);
+	  fputc('!', fp);
+	  gdlr_node(np->kids->next, fp);
+	}
+      else if (!strcmp(p->u.k->v, "alternation"))
+	{
+	  Node *k;
+	  for (k = np->kids; k; k = k->next)
+	    gdlr_node(k, fp);
+	  Prop *d = prop_find_kv(np->last->props, "g:delim", NULL);
+	  if (d)
+	    fputs(d->u.k->v, fp);
+	}
+      else if (!strcmp(p->u.k->v, "diszless"))
+	fputs(np->text, fp);
+      else if (!strcmp(p->u.k->v, "reordering") || !strcmp(p->u.k->v, "c"))
+	{
+	  Node *k;
+	  for (k = np->kids; k; k = k->next)
+	    gdlr_node(k, fp);
+	}
+      else if (np->text)
+	gdlr_text(np, fp);
+      else
+	{
+	  Node *k;
+	  for (k = np->kids; k; k = k->next)
+	    gdlr_node(k, fp);
+	}
+    }
+  else if (np->text)
+    gdlr_text(np, fp);
+  else
+    {
+      Node *k;
+      for (k = np->kids; k; k = k->next)
+	gdlr_node(k, fp);
+    }
+
   return 0;
 }
 
