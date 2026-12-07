@@ -135,8 +135,8 @@ gvl_wrapup(void)
   for (i = 0; i < ngvl_checkers; ++i)
     if (gvl_checkers[i])
       gvl_i_term(gvl_checkers[i]);
+  sll_term();
   sl = NULL;
-  sll_set_sl(NULL);
   if (gvl_checkers)
     {
       free(gvl_checkers);
@@ -225,7 +225,8 @@ gvl_i_init_h(const char *name, Hash *h)
 void
 gvl_i_term(gvl_i *tmp)
 {
-  hash_free(tmp->sl, NULL);
+  if (tmp->sl)
+    sll_term_t(tmp->sl);
   hash_free(tmp->h, NULL);
   pool_term(tmp->p);
   memo_term(tmp->m);
