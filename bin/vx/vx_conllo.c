@@ -6,6 +6,22 @@
 
 Node **tnodes;
 
+#if 1
+static void
+vxc_atf(List *w, FILE *fp)
+{
+  Node *np;
+  for (np = list_first(w); np; np = list_next(w))
+    {
+      if (!strcmp(np->name, "xcl:l"))
+	{
+	  const char *ref = vx_att(np, "ref");
+	  Node *gdl_np = vx_top_node = hash_find(xmlid_h, (uccp)ref);
+	  gdl_render_fp(gdl_np, conllo_text == OM_CATF ? vx_catf_config : vx_oatf_config, fp);
+	}
+    }
+}
+#else
 static unsigned char *
 vxc_atf(List *w)
 {
@@ -23,8 +39,11 @@ vxc_atf(List *w)
 	    list_add(wl, gdl_render(gdl_np, vx_oatf_config));
 	}
     }
-  return list_join(wl, " ");
+  ucp ret = list_join(wl, " ");
+  free(wl);
+  return ret;
 }
+#endif
 
 static void
 vxc_cun(Node *np, FILE *fp)
@@ -123,7 +142,57 @@ vxc_words(Conll_sent *s, List *wl, FILE *fp)
 	conll_misc(w, "LId", w->dis);
 
       conll_dump_word(w, fp);
+
+      if (w->lmisc)
+	list_free(w->lmisc, NULL);
+      if (conllo_text == OM_CATF)
+	{
+	  free((void*)w->c.FORM);
+	  if (w->p.BASE)
+	    free((void*)w->p.BASE);
+	  if (w->c.LEMMA && '_' != *w->c.LEMMA)
+	    free((void*)w->c.LEMMA);
+	}
     }
+}
+
+static void
+vxc_sent_line(Conll_doc *d, Node **snp, Node **tnp, FILE *fp, int i, List *w)
+{
+  extern int s_words;
+
+  Conll_sent *s = conll_sent(d, list_len(w));
+
+  fprintf(fp, "# sent_id = %s.%c%s\n", d->doc_id, *d->mode, s->sent_id);
+
+  s_words = 0;
+  fputs("# text = ", fp);
+  vxc_atf(w, fp);
+  fputc('\n', fp);
+  
+  if (tnp && tnp[i])
+    {
+      s_words = 0;
+      fputs("# text_en = ", fp);
+      node_iterator(tnp[i], fp, (nodehandler)vxc_tra, NULL);
+      fputc('\n', fp);
+    }
+
+  fputs("# xsux = ", fp);
+  if ('l' == d->mode[0])
+    {
+      Node *np;
+      for (np = list_first(w); np; np = list_next(w))
+        vxc_cun(np, fp);
+    }
+  else
+    node_iterator(snp[i], fp, (nodehandler)vxc_cun, NULL);
+  fputc('\n', fp);
+  
+  vxc_words(s, w, fp);
+  fputc('\n', fp);
+
+  list_free(w, NULL);
 }
 
 /* In CoNLL-O lines mode each line masquerades as a sentence */
@@ -132,6 +201,7 @@ vxc_lines(Conll_doc *d, Node **snp, Node **tnp, FILE *fp)
 {
   extern int s_words;
   int i;
+  d->sents = memo_new_array(d->run->m_sent, d->nsents);
   for (i = 0; i < d->nsents; ++i)
     {
       List *w = list_create(LIST_SINGLE);
@@ -141,32 +211,16 @@ vxc_lines(Conll_doc *d, Node **snp, Node **tnp, FILE *fp)
 	  if (!strcmp(np->name, "xcl:l"))
 	    list_add(w, np);
 	  else if (!strcmp(np->name, "xcl:c"))
-	    list_add_list(w, vx_tags(np, "xcl:l"));
+	    {
+	      List *c = vx_tags(np, "xcl:l");
+	      list_add_list(w, c);
+	      memo_list_list(c);
+	    }
 	  else if (np == end)
 	    break;
 	}
 
-      Conll_sent *s = conll_sent(d, list_len(w));
-
-      s_words = 0;
-      s->text = (char*)vxc_atf(w);
-
-      size_t ignored;
-      s_words = 0;
-      FILE *cunp = open_memstream(&s->xsux, &ignored);
-      for (np = list_first(w); np; np = list_next(w))
-	vxc_cun(np, cunp);
-      fclose(cunp);
-
-      if (tnp && tnp[i])
-	{
-	  s_words = 0;
-	  FILE *trap = open_memstream(&s->tren, &ignored);
-	  node_iterator(tnp[i], trap, (nodehandler)vxc_tra, NULL);
-	  fclose(trap);
-	}
-
-      vxc_words(s, w, fp);
+      vxc_sent_line(d, snp, tnp, fp, i, w);
     }
 }
 
@@ -175,28 +229,36 @@ vxc_sentences(Conll_doc *d, Node **snp, Node **tnp, FILE *fp)
 {
   extern int s_words;
   int i;
+  d->sents = memo_new_array(d->run->m_sent, d->nsents);
   for (i = 0; i < d->nsents; ++i)
     {
       List *w = vx_tags(snp[i], "xcl:l");
       Conll_sent *s = conll_sent(d, list_len(w));
 
+      fprintf(fp, "# sent_id = %s.%c%s\n", d->doc_id, *d->mode, s->sent_id);
+
       s_words = 0;
-      s->text = (char*)vxc_atf(w);
-      size_t ignored;
-      s_words = 0;
-      FILE *cunp = open_memstream(&s->xsux, &ignored);
-      node_iterator(snp[i], cunp, (nodehandler)vxc_cun, NULL);
-      fclose(cunp);
+      fputs("# text = ", fp);
+      vxc_atf(w, fp);
+      fputc('\n', fp);
 
       if (tnp && tnp[i])
 	{
+	  size_t ignored;
 	  s_words = 0;
 	  FILE *trap = open_memstream(&s->tren, &ignored);
 	  node_iterator(tnp[i], trap, (nodehandler)vxc_tra, NULL);
 	  fclose(trap);
+	  if (s->tren)
+	    {
+	      fprintf(fp, "# text_en = %s\n", s->tren);
+	      free(s->tren);
+	    }
 	}
 
-      vxc_words(s, w, fp);
+      fprintf(fp, "# xsux = %s\n", s->xsux);
+      node_iterator(snp[i], fp, (nodehandler)vxc_cun, NULL);
+
     }
 }
 
@@ -210,7 +272,9 @@ vxc_lnodes(Tree *tp, int *nsp)
       if (s)
 	{
 	  *nsp = list_len(s);
-	  return (Node**)list2array(s);
+	  Node **ret = (Node**)list2array(s);
+	  list_free(s, NULL);
+	  return ret;
 	}
       else
 	{
@@ -274,7 +338,7 @@ vxc_doc(Conll_run *r, Tree *tp, FILE *fp)
     {
       const char *id = (ccp)pool_copy((uccp)vx_att(tlit, "xml:id"), tm_pool(tp));
       const char *nm = (ccp)pool_copy((uccp)vx_att(tlit, "n"), tm_pool(tp));
-      Conll_doc *d = conll_doc(r, id, nm, 0);
+      Conll_doc *d = conll_doc(r, id, nm);
       d->tree = tp;
       d->start = tlit;
       d->atff = vx_att(tp->root, "atff");
@@ -302,12 +366,18 @@ vxc_doc(Conll_run *r, Tree *tp, FILE *fp)
 	  Node **lnodes = vxc_lnodes(tp, &d->nsents);
 	  Node **tnodes = vxc_tnodes(tp, &ntran);
 	  vxc_lines(d, lnodes, tnodes, fp);
+	  free(lnodes);
+	  if (tnodes)
+	    free(tnodes);
 	}
       else
 	{
 	  Node **snodes = vxc_snodes(tp, &d->nsents);
 	  Node **tnodes = vxc_tnodes(tp, &ntran);
 	  vxc_sentences(d, snodes, tnodes, fp);
+	  free(snodes);
+	  if (tnodes)
+	    free(tnodes);
 	}
     }
 }
@@ -317,6 +387,5 @@ vx_conllo(Tree *tp, FILE *fp)
 {
   Conll_run *r = conll_init();
   vxc_doc(r, tp, fp);
-  fputs("\n", fp);
   conll_term(r);
 }

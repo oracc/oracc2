@@ -48,11 +48,13 @@ extern void vx_conllo(Tree *tp, FILE *fp);
 extern void vx_identity(Tree *tp, FILE *fp);
 extern void vx_selector(Node *, Vxsel*);
 extern void vx_xtf_init(void);
+extern void vx_xtf_term(void);
 extern void vx_atf_gdl_node(Node *np, FILE *fp);
 extern void vx_atf_xtf_node(Node *np, FILE *fp);
 extern void vx_cun_node(Node *np, FILE *fp);
 extern void vx_tra_node(Node *np, FILE *fp);
 extern void vx_epsd_init(void);
+extern void vx_epsd_term(void);
 extern const char *vx_epsd_cft(const char *cgp);
 extern const char *vx_epsd_dis(const char *cgp);
 extern const char *vx_epsd_oid(const char *cgp);
@@ -81,6 +83,8 @@ typedef struct vxcfnctab
   const char *name;
   vx_catf_fnc *fnc;
 } Vxcfnctab;
+
+extern Pool *vxpool;
 
 extern struct vxcfnctab *vxcfnctab (register const char *str, size_t len);
 extern vx_catf_fnc vxc_column;

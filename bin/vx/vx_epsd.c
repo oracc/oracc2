@@ -22,6 +22,14 @@ vx_epsd_init(void)
   h_sid = roco_hash_r(sid);
 }
 
+void
+vx_epsd_term(void)
+{
+  roco_destroy(cft);
+  roco_destroy(fobacu);
+  roco_destroy(sid);
+}
+
 const char *
 vx_epsd_cft(const char *cgp)
 {

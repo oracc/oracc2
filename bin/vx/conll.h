@@ -100,7 +100,7 @@ typedef struct conll_word
 
 extern Conll_run *conll_init(void);
 extern void conll_term(Conll_run *r);
-extern Conll_doc *conll_doc(Conll_run *r, const char *id, const char *nm, int nsents);
+extern Conll_doc *conll_doc(Conll_run *r, const char *id, const char *nm);
 extern void conll_misc(Conll_word *w, const char *key, const char *val);
 extern Conll_sent *conll_sent(Conll_doc *d, size_t nwords);
 extern Conll_word *conll_word(Conll_sent *s);

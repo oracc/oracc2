@@ -218,13 +218,12 @@ vx_load(const char *fn)
   char const *fnlist[2];
   fnlist[0] = fn;
   fnlist[1] = NULL;
-  vx_xtf_init();
   seen_h = hash_create(100);
   Tree *tp = tree_init();
   GDL *gp = gdl_GDL();
   tp->user = gp;
   tcurr = tp;
-  gdlpool = pool_init();
+  gdlpool = vxpool;
   gdl_lang_context = global_lang;
   tree_ns_default(tp, NS_XTF);
   tree_ns_declare(tp, NS_ATF);
@@ -242,7 +241,7 @@ vx_load(const char *fn)
       hash_free(seen_h, NULL);
       tree_root_append(tp, tr_tp->root);
       tree_ns_merge(tp, tr_tp->ns_used);
-    }
+    }  
   tcurr = NULL;
   return tp;
 }

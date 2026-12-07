@@ -91,6 +91,7 @@ vxc_load_map(void)
       hash_add(h_catf_sn, (uccp)r_catf->rows[i][0], r_catf->rows[i][4]);
       hash_add(h_catf_sn, (uccp)r_catf->rows[i][3], r_catf->rows[i][4]);
     }
+  free(catf_map); /* might need to keep this around for error messages in future */
 }
 
 void
@@ -112,10 +113,11 @@ vx_catf_term(void)
   int i;
   for (i = 0; bad[i]; ++i)
     fprintf(stderr, "cmap: %s => %s not in C-ATF map\n", bad[i], (char*)hash_find(h_catf_bad, (uccp)bad[i]));
-  hash_free(h_catf, NULL);
+  free(bad);
   hash_free(h_catf_bad, NULL);
   hash_free(h_catf_sn, NULL);
   pool_term(p_catf);
+  roco_destroy(r_catf);
 }
 
 void

@@ -19,7 +19,7 @@ conll_init(void)
   Conll_run *r = calloc(1, sizeof(Conll_run));
   /*r->global_columns = CONLLO_COLUMNS;*/
   r->m_doc = memo_init(sizeof(Conll_doc), 8);
-  r->m_sent = memo_init(sizeof(Conll_doc), 128);
+  r->m_sent = memo_init(sizeof(Conll_sent), 128);
   r->m_word = memo_init(sizeof(Conll_word), 256);
   return r;
 }
@@ -27,6 +27,7 @@ conll_init(void)
 void
 conll_term(Conll_run *r)
 {
+  list_free(r->docs, NULL);
   memo_term(r->m_doc);
   memo_term(r->m_sent);
   memo_term(r->m_word);
@@ -34,7 +35,7 @@ conll_term(Conll_run *r)
 }
 
 Conll_doc *
-conll_doc(Conll_run *r, const char *id, const char *nm, int nsents)
+conll_doc(Conll_run *r, const char *id, const char *nm)
 {
   Conll_doc *d = memo_new(r->m_doc);
   if (!r->docs)
@@ -43,8 +44,6 @@ conll_doc(Conll_run *r, const char *id, const char *nm, int nsents)
   d->doc_id = id;
   d->doc_nm = nm;
   d->run = r;
-  d->nsents = nsents;
-  d->sents = memo_new_array(r->m_sent, d->nsents);
   return d;
 }
 

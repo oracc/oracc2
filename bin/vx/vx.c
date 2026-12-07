@@ -1,5 +1,7 @@
 #include <oraccsys.h>
 #include <lng.h>
+#include <gdllib.h>
+#include <gdlparse.h>
 #include "vx.h"
 #include "conll.h"
 
@@ -10,6 +12,7 @@ const char *files_fn = NULL, *translation_fn = NULL;
 const char *error_fn = NULL, *vxout_fn = NULL;
 
 FILE *conllo_fp;
+Pool *vxpool;
 
 static void
 vx_one(const char *f)
@@ -18,7 +21,7 @@ vx_one(const char *f)
 
   if (OM_CONLLO == output_mode)
     xmlid_h = hash_create(1024);
-  
+  vxpool = pool_init();
   Tree *tp = vx_load(f);
 
   switch (output_mode)
@@ -40,7 +43,11 @@ vx_one(const char *f)
 
   mesg_print(stderr);
   mesg_term();
-  tree_term(tp);
+  tcurr = tp;
+  gdlparse_term();  
+  gdl_render_str(NULL, NULL);
+  pool_term(vxpool);
+  vxpool = NULL;
 }
 
 int
@@ -96,6 +103,8 @@ main(int argc, char *const *argv)
     default:
       ;
     }
+
+  vx_xtf_init();
 
   if (argv[optind])
     {
@@ -169,10 +178,20 @@ main(int argc, char *const *argv)
 
   gdllib_term();
   gvl_wrapup();
-
+  
   if (conllo_text == OM_CATF || output_mode == OM_CATF)
     vx_catf_term();
 
+  if (OM_CONLLO == output_mode)
+    vx_epsd_term();
+
+  vx_xtf_term();
+  utf2wcs(NULL,0);
+  wcs2utf(NULL,0);
+
+  lmemo_term();
+  free(global_lang);
+  
 #if HASH_DEBUG
   hash_end_debug();
 #endif
