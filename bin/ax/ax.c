@@ -204,8 +204,8 @@ ax_label_xmlid(List *lp)
 static void
 ax_full_term(void)
 {
-  gvl_wrapup("osl");
-  sll_term_t(sll_sl);
+  gvl_wrapup();
+  /*sll_term_t(sll_sl);*/
   sig_context_term();
   utf2wcs(NULL,NULL);
   wcs2utf(NULL, 0);
