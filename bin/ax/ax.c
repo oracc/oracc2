@@ -16,6 +16,8 @@
 #include "ax.h"
 #include "ax_reader.h"
 
+const char *error_fn = NULL;
+
 struct atf_files atf_files;
 
 extern int xmd_ignore_missing;
@@ -239,11 +241,27 @@ int
 main(int argc, char * const*argv)
 {
   extern int agdebug, ag_flex_debug; /* yydebug in gdl.y */
-
+  char *xpd_n = NULL;
   f_log = stderr;
 
   gdl_flex_debug = gdldebug = 0;
-  options(argc, argv, "ACDcfgGiI:lmp:rstuvx");
+  options(argc, argv, "ACDce::fgGiI:lmp:rstuvx");
+
+  if (!project)
+    {
+      char *xpd_00lib_n(void);
+      project = xpd_n = xpd_00lib_n();
+      /*fprintf(stderr, "xpd_00lib_n = %s\n", xpd_n);*/
+    }
+
+  if (error_fn)
+    {
+      if (!(stderr = freopen(error_fn, "w", stderr)))
+	{
+	  perror(error_fn);
+	  exit(1);
+	}
+    }
 
   /* -l sets xcl_output and xml_output so this ensures that -cl doesn't do output */
   if (check_mode)
@@ -318,6 +336,9 @@ opts(int opt, const char *arg)
       break;
     case 'D':
       /* future use with morph analyzer */
+      break;
+    case 'e':
+      error_fn = arg ? arg : "ax.err";
       break;
     case 'f':
       force = 1;
