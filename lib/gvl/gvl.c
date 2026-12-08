@@ -509,7 +509,7 @@ gvl_simplexg(Node *ynp)
 
   if (!(gp = hash_find(curr_sl->h,g)))
     {
-      if ((gp = gvl_s(ynp)))
+      if ((gp = gvl_s(ynp)) && (g[1] || ('n' != g[0] && 'N' != g[0]))) /* don't hash 'n' */
 	hash_add(curr_sl->h,gp->orig,gp);
     }
   else if (!strcmp(ynp->name, "g:g"))
