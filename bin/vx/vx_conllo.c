@@ -233,6 +233,10 @@ vxc_sentences(Conll_doc *d, Node **snp, Node **tnp, FILE *fp)
   for (i = 0; i < d->nsents; ++i)
     {
       List *w = vx_tags(snp[i], "xcl:l");
+
+      vxc_sent_line(d, snp, tnp, fp, i, w);
+
+#if 0
       Conll_sent *s = conll_sent(d, list_len(w));
 
       fprintf(fp, "# sent_id = %s.%c%s\n", d->doc_id, *d->mode, s->sent_id);
@@ -256,9 +260,9 @@ vxc_sentences(Conll_doc *d, Node **snp, Node **tnp, FILE *fp)
 	    }
 	}
 
-      fprintf(fp, "# xsux = %s\n", s->xsux);
+      fprintf(fp, "# xsux = ",);
       node_iterator(snp[i], fp, (nodehandler)vxc_cun, NULL);
-
+#endif
     }
 }
 

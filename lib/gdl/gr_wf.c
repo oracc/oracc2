@@ -157,20 +157,29 @@ grf(n)(Node *np, FILE *fp)
   if (np->kids)
     {
       gdlr_node(np->kids, fp);
-      fputc('(', fp);
-      gdlr_node(np->kids->next, fp);
-      fputc(')', fp);
-      if (np->kids->next->next) /* modifiers after closing paren */
+      if (np->kids->next)
 	{
-	  Node *n;
-	  for (n = np->kids->next->next; n; n = n->next)
-	    gdlr_node(n, fp);
+	  fputc('(', fp);
+	  gdlr_node(np->kids->next, fp);
+	  fputc(')', fp);
+	  if (np->kids->next->next) /* modifiers after closing paren */
+	    {
+	      Node *n;
+	      for (n = np->kids->next->next; n; n = n->next)
+		gdlr_node(n, fp);
+	    }
 	}
     }
   else if (np->text)
     fputs(np->text, fp);
   else
-    mesg_verr(np->mloc, "NULL kids/text in g:n");
+    {
+      Prop *p =  prop_find_kv(np->props, "form", NULL);
+      if (p)
+	fputs(p->u.k->v, fp);
+      else
+	mesg_verr(np->mloc, "NULL kids/text/@form in g:n");
+    }
   return 0;
 }
 

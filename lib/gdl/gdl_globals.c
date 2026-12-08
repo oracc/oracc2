@@ -68,7 +68,7 @@ gdl_grapheme_type_s(Mloc *mp, char *g, char **cp)
 
   if (strlen(g) == 1
       && ('n' == *g || 'N' == *g))
-      return GRAPHEME /*NUMBER*/; /*20260512: oxx treats n as <g:v>n</g:v>*/
+      return NUMBER;
   else if (isdigit(*g))
     {
       char *d = g+1;

@@ -55,9 +55,7 @@ gvl_s(Node *ynp)
 #if 0
   else if ('R' == *gp->type)
     {
-      /* This happens only with bare 'n' and 'N' */
-      gp->type = "n";
-      ynp->name = "g:n";
+      /* can't change this--gvl_valuqual/gvl_n rely on it */
     }
 #endif
 

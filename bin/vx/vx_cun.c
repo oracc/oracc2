@@ -22,7 +22,8 @@ vx_cun_node(Node *np, FILE *fp)
     {
       fputs(g_utf8_prop->u.k->v, fp);
     }
-  else if (!strcmp(np->name, "g:x")
+  else if (!strcmp(np->name, "g:n")
+	   || !strcmp(np->name, "g:x")
 	   || (!strcmp(np->name, "g:nonw") && !np->kids))
     {
       fputs(ucun_x, fp);
