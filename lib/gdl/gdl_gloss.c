@@ -191,7 +191,8 @@ gdl_surro(void)
 	      && ((lgp->name[2] == 's' || lgp->name[2] == 'c' || lgp->name[2] == 'B' || lgp->name[2] == 'n')
 		  || (lgp->name[2] == 'g' && sll_has_sign_indicator((uccp)lgp->text)))))
 	{
-	  if (!prop_find_kv(lgp->props, "g:delim", NULL))
+	  if (!prop_find_kv(lgp->props, "g:delim", NULL)
+	      && (!lgp->next || strcmp(lgp->next->name, "g:o")))
 	    {
 	      Node *np = tree_node(lgp->tree, lgp->ns, "g:sur", lgp->depth, lgp->mloc);
 	      Prop *xidp = prop_find_kv(lgp->props, "xml:id", NULL);
