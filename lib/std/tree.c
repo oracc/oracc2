@@ -112,8 +112,8 @@ tree_mloc(Tree *tp, const char *file, int line)
   if ((!f || strcmp(f, file)) || l != line)
     {
       mp = memo_new(tp->tm->mloc_mem);
-      mp->file = file;
-      mp->line = line;
+      mp->file = f = file;
+      mp->line = l = line;
     }
   return mp;
 }

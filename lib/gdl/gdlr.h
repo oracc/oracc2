@@ -37,7 +37,7 @@ extern int gdlr_vxc_closers(Node *np, FILE *fp);
 extern int gdlr_vx_flags(Node *np, FILE *fp);
 extern unsigned char *gdl_render(Node *np, GDLR_config *gc);
 extern void gdl_render_fp(Node *np, GDLR_config *c, FILE *fp);
-extern unsigned char *gdl_render_str(unsigned const char *s, GDLR_config *c);
+extern unsigned char *gdl_render_str(Mloc *mloc, unsigned const char *s, GDLR_config *c);
 extern void gdl_output(Node *np, FILE *fp);
 
 extern int gr_node_vx(Node *np, FILE *fp);

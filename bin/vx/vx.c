@@ -45,7 +45,7 @@ vx_one(const char *f)
   mesg_term();
   tcurr = tp;
   gdlparse_term();  
-  gdl_render_str(NULL, NULL);
+  gdl_render_str(NULL, NULL, NULL);
   pool_term(vxpool);
   vxpool = NULL;
 }
