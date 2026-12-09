@@ -1,6 +1,7 @@
 #include <oraccsys.h>
 #include <gdllib.h>
 #include <lng.h>
+#include <runexpat.h>
 
 #include "vx.h"
 
@@ -30,8 +31,8 @@ vx_name(Hash *xtf_h, Tree *tp, const char *name, nscode *codep)
 	{
 	  if (!hash_find(seen_h, (uccp)ns_buf))
 	    {
-	      fprintf(stderr, "%s:%ld: (vx) xml error: no NSdata for %s\n",
-		      runexpat_file(), runexpat_lnum(), ns_buf);
+	      fprintf(stderr, "%s:%d: (vx) xml error: no NSdata for %s\n",
+		      pi_file, pi_line, ns_buf);
 	      hash_add(seen_h, pool_copy((uccp)ns_url, tp->tm->pooh), "");
 	    }
 	  goto bad_ns_url;
@@ -50,8 +51,8 @@ vx_name(Hash *xtf_h, Tree *tp, const char *name, nscode *codep)
 	    {
 	      if (!(xtfname = (ccp)hash_exists(seen_h, (uccp)name)))
 		{
-		  fprintf(stderr, "%s:%ld: (vx) xml error: %s not known in XTF schema\n",
-			  runexpat_file(), runexpat_lnum(), ++ln);
+		  fprintf(stderr, "%s:%d: (vx) xml error: %s not known in XTF schema\n",
+			  pi_file, pi_line, ++ln);
 		  xtfname = (ccp)pool_copy((uccp)name, tp->tm->pooh);
 		  hash_add(seen_h, (uccp)xtfname, "");
 		}
@@ -69,8 +70,8 @@ vx_name(Hash *xtf_h, Tree *tp, const char *name, nscode *codep)
 	  if (!(xtfname = (ccp)hash_exists(seen_h, (uccp)ln)))
 	    {
 	      xtfname = (ccp)pool_copy((uccp)ln, tp->tm->pooh);
-	      fprintf(stderr, "%s:%ld: (vx) xml error: %s not known in XTF schema\n",
-		      runexpat_file(), runexpat_lnum(), ln);
+	      fprintf(stderr, "%s:%d: (vx) xml error: %s not known in XTF schema\n",
+		      pi_file, pi_line, ln);
 	      hash_add(seen_h, (uccp)xtfname, "");
 	    }
 	}
