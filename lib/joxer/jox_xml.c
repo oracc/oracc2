@@ -12,6 +12,12 @@ jox_xml_output(FILE *fp)
   f_xml = fp;
 }
 
+FILE *
+jox_xml_fp(void)
+{
+  return f_xml;
+}
+
 /* ch must already have been put through xmlify to pass validation */
 void
 jox_xml_ch(const char *ch)

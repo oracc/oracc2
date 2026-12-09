@@ -120,10 +120,33 @@ vxc_words(Conll_sent *s, List *wl, FILE *fp)
        */
       if (conllo_text == OM_CATF)
 	{
-	  w->c.FORM = (ccp)gdl_render_str((uccp)w->c.FORM, vx_catf_config);
+	  ucp f = hash_find(h_catf_str, (uccp)w->c.FORM);
+	  if (!f)
+	    {
+	      ucp rf = gdl_render_str(lp->mloc, (uccp)w->c.FORM, vx_catf_config);
+	      f = hpool_copy((uccp)rf,p_catf);
+	      free(rf);
+	      if (strcmp((ccp)f, w->c.FORM))
+		hash_add(h_catf_str, (uccp)hpool_copy((uccp)w->c.FORM,p_catf), (void*)f);
+	      else
+		hash_add(h_catf_str, f, f);
+	    }
+	  w->c.FORM = (ccp)f;
 	  if ('_' != *w->c.LEMMA)
 	    {
-	      w->c.LEMMA = (ccp)gdl_render_str((uccp)w->c.LEMMA, vx_catf_config);
+	      f = hash_find(h_catf_str, (uccp)w->c.LEMMA);
+	      if (!f)
+		{
+		  ucp rf = gdl_render_str(lp->mloc, (uccp)w->c.LEMMA, vx_catf_config);
+		  f = hpool_copy((uccp)rf,p_catf);
+		  free(rf);
+		  if (strcmp((ccp)f, w->c.LEMMA))
+		    hash_add(h_catf_str, (uccp)hpool_copy((uccp)w->c.LEMMA,p_catf), (void*)f);
+		  else
+		    hash_add(h_catf_str, f, f);
+		}
+	      w->c.LEMMA = (ccp)f;
+
 	      if (w->dis && '_' != *w->dis)
 		{
 		  const char *dis = strrchr(w->dis, '-');
@@ -136,7 +159,20 @@ vxc_words(Conll_sent *s, List *wl, FILE *fp)
 		}
 	    }
 	  if (w->p.BASE)
-	    w->p.BASE = (ccp)gdl_render_str((uccp)w->p.BASE, vx_catf_config);
+	    {
+	      f = hash_find(h_catf_str, (uccp)w->p.BASE);
+	      if (!f)
+		{
+		  ucp rf = gdl_render_str(lp->mloc, (uccp)w->p.BASE, vx_catf_config);
+		  f = hpool_copy((uccp)rf,p_catf);
+		  free(rf);
+		  if (strcmp((ccp)f, w->p.BASE))
+		    hash_add(h_catf_str, (uccp)hpool_copy((uccp)w->p.BASE,p_catf), (void*)f);
+		  else
+		    hash_add(h_catf_str, f, f);
+		}
+	      w->p.BASE = (ccp)f;
+	    }
 	}
       else if (w->dis)
 	conll_misc(w, "LId", w->dis);
@@ -145,14 +181,6 @@ vxc_words(Conll_sent *s, List *wl, FILE *fp)
 
       if (w->lmisc)
 	list_free(w->lmisc, NULL);
-      if (conllo_text == OM_CATF)
-	{
-	  free((void*)w->c.FORM);
-	  if (w->p.BASE)
-	    free((void*)w->p.BASE);
-	  if (w->c.LEMMA && '_' != *w->c.LEMMA)
-	    free((void*)w->c.LEMMA);
-	}
     }
 }
 

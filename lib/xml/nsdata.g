@@ -20,6 +20,7 @@ struct nsdata;
 "http://www.w3.org/XML/1998/namespace","xml",NS_XML
 "http://www.w3.org/1999/xlink","xl",NS_XLINK
 "http://www.w3.org/2001/XInclude","xi",NS_XINCLUDE
+"http://oracc.org/ns/note/1.0","note",NS_NOTE
 atf,"http://oracc.org/ns/atf/1.0",NS_ATF
 c,"http://oracc.org/ns/cbd/1.0",NS_CBD
 xff,"http://oracc.org/ns/xff/1.0",NS_XFF

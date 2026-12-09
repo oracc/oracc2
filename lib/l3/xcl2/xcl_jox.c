@@ -11,6 +11,8 @@
 
 extern FILE *f_log;
 
+static FILE *xcl_fp;
+
 #define XML_DECL "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
 
 /* Set this to 1 to get an XML dump of the XCL tree structure with no phrase skipping */
@@ -134,6 +136,9 @@ xj_serialize_one_l_sub(struct xcl_l*lp, struct ilem_form *fp)
     }
 
   Ratts *ratts = ratts_list2ratts(ap);
+  
+  fprintf(xcl_fp,"<?atf-line %ld?>",fp ? fp->lnum : lp->lnum);
+
   joxer_ea(lp->mp, "l", ratts); /*ilem_mloc(fp)*/
   if (ratts)
     {
@@ -491,6 +496,8 @@ xcl_jox(void *ignored, struct xcl_context *xc)
 
   /*joxer_ea(NULL, "xcl", ratts);*/
 
+  xcl_fp = jox_xml_fp();
+  
   if (xc->psus->key_count > 0)
     xj_serialize_psus(xc->psus);
   if (xcl_debug)

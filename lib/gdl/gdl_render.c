@@ -107,7 +107,7 @@ gdl_render_fp(Node *np, GDLR_config *c, FILE *fp)
 }
 
 unsigned char *
-gdl_render_str(unsigned const char *s, GDLR_config *c)
+gdl_render_str(Mloc *mloc, unsigned const char *s, GDLR_config *c)
 {
   static Tree *grs_tcurr = NULL;
   static GDL *grs_gdl = NULL;
@@ -134,7 +134,7 @@ gdl_render_str(unsigned const char *s, GDLR_config *c)
     }
   else
     tcurr = grs_tcurr;
-  Tree *tp = gdlparse_string(NULL, (char*)s);
+  Tree *tp = gdlparse_string(mloc, (char*)s);
   unsigned char *ret = NULL;
   if (tp)
     {

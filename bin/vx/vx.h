@@ -27,6 +27,9 @@ typedef enum omode
     OM_NONE , OM_OATF , OM_CATF , OM_CONLLO , OM_IDENTITY
   } Omode;
 
+extern Hash *h_catf_str;
+extern Pool *p_catf;
+
 extern Omode conllo_text;
 
 extern int blank_lines, conll_lines;

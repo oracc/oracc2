@@ -6,10 +6,12 @@
 
 GDLR_config *vx_catf_config;
 
-static Pool *p_catf = NULL;
+Pool *p_catf = NULL;
 static Hash *h_catf_bad = NULL;
 static Hash *h_catf = NULL;
 static Hash *h_catf_sn = NULL;
+Hash *h_catf_str = NULL; /* hash of strings that have been through
+			    gdl_render_str; doesn't do flags/state */
 static Roco *r_catf = NULL;
 const char *file;
 
@@ -73,7 +75,7 @@ vxc_load_map(void)
   h_catf = roco_hash(r_catf);
   h_catf_bad = hash_create(1024);
   h_catf_sn = hash_create(1024);
-  p_catf = pool_init();
+  p_catf = hpool_init();
   for (i = 0; i < r_catf->nlines; ++i)
     {
       if ('_' != *r_catf->rows[i][2])
@@ -104,18 +106,30 @@ vx_catf_init(void)
   (*vx_catf_config)[4] = gdlr_vx_flags;
   lng_init();
   gdllib_init();
+  h_catf_str = hash_create(2048);
 }
 
 void
 vx_catf_term(void)
 {
-  const char **bad = hash_keys(h_catf_bad);
-  int i;
-  for (i = 0; bad[i]; ++i)
-    fprintf(stderr, "cmap: %s => %s not in C-ATF map\n", bad[i], (char*)hash_find(h_catf_bad, (uccp)bad[i]));
-  free(bad);
+  if (h_catf_bad->key_count)
+    {
+      FILE *cfp = NULL;
+      if ((cfp = fopen("vx-catf.log", "w")))
+	{
+	  const char **bad = hash_keys(h_catf_bad);
+	  int i;
+	  for (i = 0; bad[i]; ++i)
+	    fprintf(cfp, "cmap: %s => %s not in C-ATF map\n", bad[i], (char*)hash_find(h_catf_bad, (uccp)bad[i]));
+	  free(bad);
+	  fclose(cfp);
+	}
+      else
+	fprintf(stderr, "vx: unable to write vx-catf.log\n");
+    }
   hash_free(h_catf_bad, NULL);
   hash_free(h_catf_sn, NULL);
+  hash_free(h_catf_str, NULL);
   pool_term(p_catf);
   roco_destroy(r_catf);
 }

@@ -110,6 +110,12 @@ wcs2atf_w(wchar_t w)
     case 0x00d7: /*U_times*/
       a = "x";
       break;
+    case 0x00b0: /*DEGREE*/
+      a = "\xc2\xb0"; /* no ASCII for DEGREE */
+      break;
+    case 0x00b7: /*CDOT*/
+      a = "\xc2\xb7"; /* no ASCII for CDOT */
+      break;
     default:
       fprintf(stderr, "wcs2atf: unhandled character %ld\n", (long)w);
       wchar_t ww[2] = { w, (wchar_t)'\0' };
