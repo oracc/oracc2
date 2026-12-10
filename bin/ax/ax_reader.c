@@ -3,6 +3,8 @@
 #include "ax.h"
 #include "ax_reader.h"
 
+extern List *atf_install_lst;
+
 extern int verbose;
 
 static int axr_backup_input(long n);
@@ -19,15 +21,21 @@ static const char *
 axr_pqx(const char *atf)
 {
   static char pqx[8] = { 0,0,0,0,0,0,0,0 };
-  while (*atf && '&' != *atf)
-    ++atf;
-  if (*atf)
+  if (atf)
     {
-      ++atf;
-      strncpy(pqx, atf, 7);
-      return pqx;
+      while (*atf && '&' != *atf)
+	++atf;
+      if (*atf)
+	{
+	  ++atf;
+	  strncpy(pqx, atf, 7);
+	  return pqx;
+	}
+      else
+	return NULL;
     }
-  return NULL;
+  else
+    return pqx;
 }
 
 void
@@ -58,7 +66,13 @@ ax_read(const char *proj, enum axr_source from, void *list)
 	      else
 		ax_files_static();
 	      if (atf_install)
-		ax_install(atf, rip->atf_len);
+		{
+		  ax_install(atf, rip->atf_len);
+		  int len = strlen(proj)+strlen(axr_pqx(NULL))+2;
+		  char pqid[len];
+		  snprintf(pqid, len, "%s:%s", proj, axr_pqx(NULL));
+		  list_add(atf_install_lst, strdup(pqid));
+		}
 	      ax_input(atf, rip->atf_len);
 	    }
 	  else

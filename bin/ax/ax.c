@@ -22,6 +22,8 @@ struct atf_files atf_files;
 
 extern int xmd_ignore_missing;
 
+List *atf_install_lst;
+
 char *tlxfile, *trafile, *xtffile;
 int val_flag = 0;
 
@@ -309,6 +311,21 @@ main(int argc, char * const*argv)
     files = ax_atf_files();
 
   ax_read(project, axr_list, (void*)files);
+
+  if (atf_install)
+    {
+      FILE *fp = fopen("01bld/lists/atfinstall.lst", "w");
+      if (fp)
+	{
+	  char *s;
+	  for (s = list_first(atf_install_lst); s; s = list_next(atf_install_lst))
+	    fprintf(fp, "%s\n", s);
+	  fclose(fp);
+	  list_free(atf_install_lst, free);
+	}
+      else
+	fputs("ax: unable to save 01bld/lists/atfinstall.lst\n", fp);
+    }
   
   ax_full_term();
   free(global_lang);
@@ -351,6 +368,7 @@ opts(int opt, const char *arg)
       break;
     case 'i':
       atf_install = 1;
+      atf_install_lst = list_create(LIST_SINGLE);
       break;
     case 'I':
       inputs_from_file = optarg;
