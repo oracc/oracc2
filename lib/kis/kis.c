@@ -16,8 +16,8 @@ kis_unicode_cmp(const void *a, const void *b)
 {
   Kis_data ka = (*(Field **)a)->k;
   Kis_data kb = (*(Field **)b)->k;
-  const char *sa = kis_field_val(ka[1]);
-  const char *sb = kis_field_val(kb[1]);
+  const char *sa = kis_field_val(ka[0]);
+  const char *sb = kis_field_val(kb[0]);
   return collate_cmp_utf8_qs((uccp)&sa, (uccp)&sb);
 }
 
@@ -26,8 +26,8 @@ kis_grapheme_cmp(const void *a, const void *b)
 {
   Kis_data ka = (*(Field **)a)->k;
   Kis_data kb = (*(Field **)b)->k;
-  const char *sa = kis_field_val(ka[1]);
-  const char *sb = kis_field_val(kb[1]);
+  const char *sa = kis_field_val(ka[0]);
+  const char *sb = kis_field_val(kb[0]);
   return collate_cmp_graphemes((uccp)&sa, (uccp)&sb);
 }
 
@@ -72,7 +72,7 @@ kis_periods(Kis *k)
   size_t i;
   for (i = 0; i < k->nlines; ++i)
     {
-      const char *ap = strstr((ccp)k->rows[i][1], "\x01p");
+      const char *ap = strstr((ccp)k->rows[i][0], "\x01p");
       if (ap)
 	{
 	  ++ap; /* include the ^A in the key */
@@ -80,9 +80,9 @@ kis_periods(Kis *k)
 	  if (!hash_find(seen, k->rows[i][1]))
 	    {
 	      hash_add(seen, k->rows[i][1], "");
-	      int len = ap - (ccp)k->rows[i][1];
+	      int len = ap - (ccp)k->rows[i][0];
 	      char buf[len+1];
-	      strncpy(buf, (ccp)k->rows[i][1], len);
+	      strncpy(buf, (ccp)k->rows[i][0], len);
 	      buf[len] = '\0';
 	      /*fprintf(stderr, "key = ::%s::\n", buf);*/
 	      List *pl = hash_find(periods, (uccp)buf);
@@ -114,7 +114,6 @@ Kis *
 kis_load(const char *kis_fn)
 {
   Kis *kis = roco_load1(kis_fn);
-  kis->hash_key_col = 1;
   kis->hdata = roco_hash_r(kis);
   kis->user = kis_periods(kis);
   collate_init_check((uccp)"unicode");

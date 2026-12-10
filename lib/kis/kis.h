@@ -17,8 +17,8 @@ typedef struct kis
 typedef struct roco Kis;
 typedef const char ** Kis_data;
 
-#define kis_tis(r) ((r)[0])
-#define kis_key(r) ((r)[1])
+#define kis_key(r) ((r)[0])
+#define kis_tis(r) ((r)[1])
 #define kis_cnt(r) ((r)[2])
 #define kis_pct(r) ((r)[3])
 
