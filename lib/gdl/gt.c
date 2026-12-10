@@ -61,8 +61,10 @@ gt_init(void)
       p_gt = pool_init();
       gt_config(h_gt, m_gt);
       gtcfg.t = tree_init();
+      gtcfg.t->user = gdl_GDL();
     }
 }
+
 void
 gt_term(void)
 {
@@ -167,6 +169,9 @@ gt_token(Mloc *locp, unsigned char *t, int literal, void *user)
       else
 	{
 	  extern int gdlsig_depth_mode;
+	  Tree *gtp = gt_get_tree();
+	  gdlparse_init(gtp->tm, gtp->user);
+
 	  tp = gdlparse_string(locp, (char*)t);
 
 	  /* deep? or a special mode for unicode rendering? */
