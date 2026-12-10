@@ -245,7 +245,7 @@ m = element m {
 
 m.discourse = element m {
   attribute type { "discourse" },
-  attribute subtype { "body" | "catchline" | "colophon" | "date" | "linecount" 
+  attribute subtype { "body" | "post" | "catchline" | "colophon" | "date" | "linecount" 
                       | "witnesses" | "signature" | "summary" 
 		      | "sealings" | "sealing" },
   attribute endflag { "1" }?,

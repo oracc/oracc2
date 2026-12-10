@@ -115,15 +115,6 @@ atf_milestone(Block *bp, char *rest)
 		 else
 		   mesg_verr(bp->np->mloc, "@division incomplete (needs division info)");
 		 break;
-	       case B_DISCOURSE:
-		 type = "discourse";
-		 curr_discourse = subtype = btokp->name;
-		 if (!strcmp(subtype,"body"))
-		   {
-		     extern const char *default_discourse_level;
-		     default_discourse_level = "preamble";
-		   }
-		 break;
 	       case B_MILESTONE:
 		 if (!strcmp("fragment",bp->bt->name) || !strcmp("cfragment",bp->bt->name))
 		   {
@@ -173,6 +164,16 @@ atf_milestone(Block *bp, char *rest)
 	   mesg_verr(bp->np->mloc, "@m locator incomplete (needs locator info)");
        }
      free(toks);
+   }
+ else if (B_DISCOURSE == bp->bt->type)
+   {
+     type = "discourse";
+     curr_discourse = subtype = bp->bt->name;
+     if (!strcmp(subtype,"body"))
+       {
+	 extern const char *default_discourse_level;
+	 default_discourse_level = "preamble";
+       }
    }
 
  if (type)

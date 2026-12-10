@@ -104,7 +104,7 @@ atf_bld_block(Mloc l, Blocktok *btp, char *rest)
     {
       set_block_curr(&l,bp->bt->type);
 
-      if (bp->bt->type == B_MILESTONE
+      if (bp->bt->type == B_MILESTONE || bp->bt->type == B_DISCOURSE
 	  /* no longer return Y_FRAGMENT, see atf.l:atf_block */
 	  /*|| bp->bt->bison == Y_FRAGMENT*/)
 	bp->np = atf_add("m", &l);
@@ -150,6 +150,7 @@ atf_bld_block(Mloc l, Blocktok *btp, char *rest)
     case B_H3:
       block_hdr(l, bp, rest);
       break;
+    case B_DISCOURSE:
     case B_MILESTONE:
       atf_milestone(bp, rest);
       break;
@@ -814,10 +815,30 @@ set_block_curr(Mloc *l, Block_level b)
 	  }
 	  break;
 	case B_DISCOURSE:
+#if 1
+	  {
+	    Node *dp = node_ancestor_or_self(abt->curr, "lg");
+	    if (!dp)
+	      {
+		dp = node_ancestor_or_self(abt->curr, "l");
+		if (!dp)
+		  {
+		    if (!curr_block)
+		      mesg_verr(l, "set_block_curr: B_DISCOURSE found as top-level block. Strange.");
+		    /* else leave abt-curr where it is? */
+		  }
+		else
+		  tree_curr(dp->rent);
+	      }
+	    else
+	      tree_curr(dp->rent);
+	  }
+#else
 	  if (curr_block)
 	    tree_curr(curr_block->np->rent);
 	  else
 	    mesg_verr(l, "set_block_curr: B_DISCOURSE found as top-level block. Strange.");
+#endif
 	  break;
 	default:
 	  /* other types may not need any reset of curr */

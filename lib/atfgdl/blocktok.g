@@ -58,3 +58,4 @@ h3,	Y_H3,    NULL, B_TR_H3,    NULL, NULL, NULL
 variants,	Y_VARIANTS, "variants", B_DIVISION, NULL, NULL, NULL
 variant,	Y_VARIANT,  "variant", B_DIVISION, NULL, NULL, NULL
 endvariants,	Y_ENDVARIANTS,	"endvariants", B_DIVISION, NULL, NULL, NULL
+post,	Y_POST, "post", B_DISCOURSE, NULL, NULL, NULL
