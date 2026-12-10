@@ -46,8 +46,9 @@ static Kis_data
 kis_data_no_kis(const char *k)
 {
   Kis_data kdp = memo_new_array(my_c->kisnullmem, 2);
-  /* kdp[0] is marker for key-not-found */
-  kdp[1] = (char*)pool_copy((uccp)k, csetp->pool);
+  /* when [0] was the tis kdp[0] was the marker for key-not-found but
+     now kdp[1] must be used as the marker */
+  kdp[0] = (char*)pool_copy((uccp)k, csetp->pool);
   return kdp;
 }
 
@@ -109,7 +110,7 @@ cbd_field_ids(Field **ffp)
       /* \x01= is diagnostic for a FORM key; it should not be possible
 	 for a FORM not to have an @id because that is set in
 	 cbd_bld_form */
-      if (strstr(ffp[i]->k[1], "\x01="))
+      if (strstr(ffp[i]->k[0], "\x01="))
 	ffp[i]->id = ((Cform*)ffp[i]->data)->f.id;
       else
 	ffp[i]->id = cbd_field_id(((Cform*)ffp[i]->data)->e);
@@ -215,12 +216,12 @@ cbd_nmfm_wrap(Hash *nmfm_hash, Field **f)
 		{
 		  NmFm *nfp = hash_find(lp, (uccp)kk[j]);
 		  /*if (!nfp->nmfmk)*/
-		  list_add(nmfm_list, norm_nmfm_data(f[i]->k[1], nfp));
+		  list_add(nmfm_list, norm_nmfm_data(f[i]->k[0], nfp));
 		}
 	      f[i]->user = list2array(nmfm_list);
 	      if (cbd_log_fp)
 		fprintf(cbd_log_fp, "cbd_nmfm_wrap key %s has f->user = %p\n",
-			f[i]->k[1], f[i]->user);
+			f[i]->k[0], f[i]->user);
 	    }
 	  else
 	    fprintf(stderr, "cbd_nmfm_wrap: internal error: %s not found or empty list in nmfm_hash\n",
@@ -353,9 +354,9 @@ kisdata_show_one(Kis_data k)
   if (cbd_log_fp)
     {
       if (k[0])
-	fprintf(cbd_log_fp, "%s %s\n", k[1], kis_data_debug(k));
+	fprintf(cbd_log_fp, "%s %s\n", k[0], kis_data_debug(k));
       else
-	fprintf(cbd_log_fp, "%s (null) 0x 0%%\n", k[1]);
+	fprintf(cbd_log_fp, "%s (null) 0x 0%%\n", k[0]);
     }
 }
 
@@ -390,7 +391,7 @@ cbd_kis_wrapup_e(Cbd_fw_type t, Entry *ep)
     {
       kisdata_show_one(ep->k);
       if (ep->k[0] && my_k)
-	ep->hshary[EFLD_PERD] = cbd_kis_periods(my_k, (uccp)ep->k[1]);
+	ep->hshary[EFLD_PERD] = cbd_kis_periods(my_k, (uccp)ep->k[0]);
       int i;
       /* EFLD_PERD must be Efield == 0 for this to work */
       for (i = 1; i < EFLD_TOP; ++i)
@@ -414,7 +415,7 @@ cbd_kis_wrapup_s(Cbd_fw_type t, Sense *sp)
     {
       kisdata_show_one(sp->k);
       if (sp->k[0] && my_k)
-	sp->hshary[EFLD_PERD] = cbd_kis_periods(my_k, (uccp)sp->k[1]);
+	sp->hshary[EFLD_PERD] = cbd_kis_periods(my_k, (uccp)sp->k[0]);
       /* EFLD_PERD must be Efield == 0 for this to work */
       int i;
       for (i = 1; i < EFLD_TOP; ++i)
