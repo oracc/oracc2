@@ -42,17 +42,17 @@ for a in $* ; do
 	dry)
 	    dry=yes
 	    ;;
-	install)
-	    shift
-	    if [ "$odo_proj" = "" ]; then
-		echo $0: project not set. Stop.
-		exit 1
-	    else
-		echo $0: installing '00atf/*.atf'
-		${ORACC}/bin/atfinstall -p $odo_proj 00atf/*.atf
-		exit $?
-	    fi
-	    ;;
+	# install)
+	#     shift
+	#     if [ "$odo_proj" = "" ]; then
+	# 	echo $0: project not set. Stop.
+	# 	exit 1
+	#     else
+	# 	echo $0: installing '00atf/*.atf'
+	# 	${ORACC}/bin/atfinstall -p $odo_proj 00atf/*.atf
+	# 	exit $?
+	#     fi
+	#     ;;
 	lem)
 	    shift
 	    if [ "$cmd" = "build" ]; then
@@ -83,14 +83,14 @@ fi
 if [ "$dry" = "yes" ]; then
     echo $0: dry run requested for:
     if [ "$oxax" = "ax" ]; then
-	echo "${ORACC}/bin/ax $chk $val $lem $g -I$cklist"
+	echo "${ORACC}/bin/ax $chk $val $lem $g -i"
     else
 	echo "${ORACC}/bin/oxx $chk $val $lem $*"
     fi
 else
     if [ -d "00atf" ]; then
 	if [ "$oxax" = "ax" ]; then
-	    ${obin}/ax $chk $val $lem $g -I01bld/lists/atfinstall.lst
+	    ${obin}/ax $chk $val $lem $g -i
 	else
 	    batch=`oraccopt . atf-batch`
 	    if [ "$batch" = "yes" ]; then

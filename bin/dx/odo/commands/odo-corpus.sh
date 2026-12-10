@@ -27,7 +27,7 @@ glosigx $proj
 
 set 00atf/*.atf
 if [ "$1" != "00atf/*.atf" ]; then
-    atfinstall -p $odo_proj 00atf/*.atf
+#    atfinstall -p $odo_proj 00atf/*.atf
     odo-atf.sh build $*
     odo-tok.sh
 else
