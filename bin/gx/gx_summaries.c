@@ -5,6 +5,7 @@
 #include <xmlify.h>
 #include <joxer.h>
 #include <rnvxml.h>
+#include <gdlx.h>
 #include <gt.h>
 #include "gx.h"
 

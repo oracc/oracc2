@@ -1,6 +1,6 @@
 #include <oraccsys.h>
 #include <cbd.h>
-#include <gdl.h>
+#include <gdllib.h>
 #include <lng.h>
 #include <gt.h>
 #include "gx.h"
@@ -382,8 +382,8 @@ main(int argc, char * const *argv)
     hqlngs = hash_create(32);
 
   lng_init();
-  gdl_word_mode = gdl_unicode = 1;
-  gdl_init();
+  /*gdl_word_mode = gdl_unicode = 1;*/
+  gdllib_init();
   gsort_init();
   gdl_set_word_id("w");
   gt_init();

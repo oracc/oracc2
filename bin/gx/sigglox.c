@@ -119,7 +119,7 @@ sgx_entry(FILE *fp, const char *cgp, Entry *ep)
 static void
 sgx_lang(const char *l, Hash *h)
 {
-  char fn[strlen(dir)+(2*strlen(l))+strlen("//.sgx0")];
+  char fn[strlen(dir)+(2*strlen(l))+strlen("//.sgl0")];
   const char *fnp;
   FILE *fp;
   if (out_file)
@@ -129,7 +129,7 @@ sgx_lang(const char *l, Hash *h)
     }
   else
     {
-      sprintf(fn, "%s/%s/%s.sgx", dir, l, l);
+      sprintf(fn, "%s/%s/%s.sgl", dir, l, l);
       fp = xfopen(fn, "w");
       fnp = fn;
     }

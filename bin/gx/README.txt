@@ -22,9 +22,9 @@
 
 * Processing works in multiple phases:
 
-  - (possibly construct a CBD from the corpus sigs)
+  - (possibly construct a CBD from the corpus sigs); extension .sgl, via sigglox
 
-  - (possibly build token data from corpus)
+  - (possibly build token data from corpus); odo-tok.sh called by odo-atf.sh makes 02pub/l.tpc
 
   - load the corpus-sigs CBD if any
 

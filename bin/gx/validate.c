@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include <gdl.h>
+#include <gdllib.h>
 #include "gx.h"
 #include "validate_fncs.c"
 extern void iterator(struct cbd *c, iterator_fnc fncs[]);

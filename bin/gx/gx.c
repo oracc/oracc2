@@ -4,7 +4,9 @@
 #include <pool.h>
 #include <tree.h>
 #include <lng.h>
-#include <gdl.h>
+#include <gdllib.h>
+#include <gdlparse.h>
+#include <gdlx.h>
 #include <gt.h>
 #include <cbd.h>
 #include <xnn.h>
@@ -115,8 +117,9 @@ gx_init(void)
   Memo *mtokens = memo_init(sizeof(Gt), 1024);
   lng_init();
   gt_init();
-  gdl_unicode = 1;
-  gdl_init();
+  tcurr = gt_get_tree();
+  /*gdl_unicode = 1;*/
+  gdllib_init();
   gsort_init();
   gt_config(htokens, mtokens);
   gt_load_oids("sl");
@@ -413,7 +416,7 @@ main(int argc, char **argv)
   options(argc,argv,"A:I:O:b:E:e:f:G:gi:o:CchjJKk::l::m:P:p:RrsStTwxXv");
 
   gdl_flex_debug = gdldebug = cbd_flex_debug = cbddebug = trace_mode;
-  gdl_word_mode = 1;
+  /*gdl_word_mode = 1;*/
   gdl_no_xml_ids = 1;
   
   cbdset_debug(trace_mode);
@@ -488,8 +491,6 @@ main(int argc, char **argv)
   mesg_print(stderr);
   lng_term();
   gx_term();
-
-  return 1;
 }
 
 void help(void)

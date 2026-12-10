@@ -233,7 +233,7 @@ int opts(int c, const char *opt)
       slicing = 1;
       break;
     case 't':
-      sigfile = "02pub/tokl.tpc";
+      sigfile = "02pub/l.tpc";
       tokl_mode = 1;
       break;
     default:

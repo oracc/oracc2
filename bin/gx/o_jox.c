@@ -5,6 +5,7 @@
 #include <joxer.h>
 #include <rnvxml.h>
 #include <gt.h>
+#include <gdlx.h>
 #include "gx.h"
 #include "o_jox_fncs.c"
 
