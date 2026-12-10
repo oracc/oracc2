@@ -2,6 +2,7 @@
 #include <c2types.h>
 #include <iome.h>
 #include <pool.h>
+#include <roco.h>
 #include <tree.h>
 #include <lng.h>
 #include <gdllib.h>
@@ -32,7 +33,7 @@ const char *out_dir = NULL, *merge_glo = NULL, *parent_glo = NULL, *entry_lines_
 
 const char *gfn = NULL, *jfn = NULL, *xfn = NULL;
 
-const char *kis_file = "02pub/tokl.tpc";
+const char *kis_file = "02pub/l.tpc";
 
 extern int cbd_flex_debug;
 
@@ -269,7 +270,16 @@ io_run(void)
 
       Kis *k = NULL;
       if (keys)
-	k = kis_load(kis_file);
+	{
+	  k = kis_load(kis_file);
+	  if (log_fp)
+	    {
+	      const char **kk = hash_keys(k->hdata);
+	      int i;
+	      for (i = 0; kk[i]; ++i)
+		fprintf(log_fp, "%s\n", kk[i]);
+	    }
+	}
 
       cbd_kis(curr_cbd, k);
 

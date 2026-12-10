@@ -8,7 +8,7 @@ extern int sense_context;
 void
 ratts_kis(List *lp, Kis_data k)
 {
-  if (k && k[0])
+  if (k && k[1])
     {
       list_pair(lp, "icount", kis_cnt(k));
       list_pair(lp, "ipct", kis_pct(k));
@@ -19,7 +19,7 @@ ratts_kis(List *lp, Kis_data k)
 Ratts *
 ratts_kis_r(Kis_data k)
 {
-  if (k && k[0])
+  if (k && k[1])
     {
       List *lp = list_create(LIST_SINGLE);
       ratts_kis(lp, k);

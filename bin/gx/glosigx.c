@@ -385,10 +385,11 @@ main(int argc, char * const *argv)
   /*gdl_word_mode = gdl_unicode = 1;*/
   gdllib_init();
   gsort_init();
-  gdl_set_word_id("w");
   gt_init();
+  tcurr = gt_get_tree();
   gt_load_oids("sux");
   gt_config(htokens, mtokens);
+  gdl_set_word_id("w");
   gvl_setup("osl","osl","020");
   pref_init();
   int i;

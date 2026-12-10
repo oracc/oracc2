@@ -228,8 +228,8 @@ nmfm_hash(Field **f)
   for (i = 0; f[i]; ++i)
     {
       if (log_fp)
-	fprintf(log_fp, "nmfm_hash: adding %s\n", f[i]->k[1]);
-      hash_add(h, (uccp)f[i]->k[1], f[i]);
+	fprintf(log_fp, "nmfm_hash: adding %s\n", f[i]->k[0]);
+      hash_add(h, (uccp)f[i]->k[0], f[i]);
     }
   return h;
 }
@@ -285,7 +285,7 @@ o_jox_field(void *e, Efield ef, Field **f, const char *tag)
 		    joxer_et(xo_loc, "n", NULL, (ccp)((Cform*)f[i]->data)->f.norm);
 		    if (log_fp)
 		      fprintf(log_fp, "o_jox_nmfms key %s has f->user = %p\n",
-			      f[i]->k[1], f[i]->user);
+			      f[i]->k[0], f[i]->user);
 		    if (f[i]->user)
 		      o_jox_nmfms(f[i], hnmfm);
 		    joxer_ee(xo_loc, tag);
@@ -442,7 +442,7 @@ o_jox_periods(Entry *e)
 	  for (i = 0; ff[i]; ++i)
 	    {
 	      Ratts *r = ratts_kis_r(ff[i]->k);
-	      const char *p = strrchr(ff[i]->k[1], (char)1);
+	      const char *p = strrchr(ff[i]->k[0], (char)1);
 	      p = strchr(p, '/') + 1;
 	      joxer_et(xo_loc, "p", r, p);
 	    }
