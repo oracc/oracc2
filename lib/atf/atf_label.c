@@ -503,7 +503,8 @@ update_label(struct node *current,enum e_tu_types transtype)
       if (((Block*)current->rent->user)->label
 	  && 'x' != *(((Block*)current->rent->user)->label))
 	ancestors[1] = ((Block*)current->rent->user)->label;
-      if (((Block*)current->rent->rent->user)->label
+      if (current->rent->rent->user
+	  && ((Block*)current->rent->rent->user)->label
 	  && 'x' != *(((Block*)current->rent->rent->user)->label))
 	ancestors[0] = ((Block*)current->rent->rent->user)->label;
     default:
