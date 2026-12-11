@@ -35,7 +35,7 @@ else
 fi
 
 #o2-glo.sh
-odo-gloss.sh xml
+odo-glo.sh
 
 # 02www/inst currently holds signlist instances but could hold others in future
 rm -fr 02www/inst
