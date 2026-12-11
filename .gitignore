@@ -277,6 +277,7 @@ bin/dx/odo/tasks/odo-cvs-refresh.sh
 bin/dx/odo/tasks/odo-dir-links.sh
 bin/dx/osh/osh.c
 bin/gx/sigx
+bin/gx/gxh-articles-HTML.xsl
 bin/ox/cbd-oid-tab.xsl
 bin/ox/oidx
 bin/px/p4-mk-cache.sh

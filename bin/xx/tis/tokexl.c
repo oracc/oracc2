@@ -62,9 +62,16 @@ Hash *mhash;
 static void
 pr(const char *k, int ignore1, int ignore2, void*ignore3)
 {
-  char nk[strlen(project)+strlen(k)];
-  sprintf(nk,"@%s%s", project, strchr(k, '%'));
-  printf("%s\t%s\t%s\n", nk, vido_new_id(vp,(ccp)pool_copy((uccp)nk,mpool)), qid);
+  if (strchr(k,0x01))
+    {
+      printf("%s\t%s\t%s\n", k, vido_new_id(vp,(ccp)pool_copy((uccp)k,mpool)), qid);
+    }
+  else
+    {
+      char nk[strlen(project)+strlen(k)+2];
+      sprintf(nk,"@%s%s", project, strchr(k, '%'));
+      printf("%s\t%s\t%s\n", nk, vido_new_id(vp,(ccp)pool_copy((uccp)nk,mpool)), qid);
+    }
 }
 
 static void

@@ -2,7 +2,9 @@ include ../../../oracc-am-rules.txt
 
 bin_PROGRAMS=xsltx
 
-scriptdata_DATA=p4-htmlview.xsl p4-corpusview-lib.xsl p4-g2-gdl-HTML.xsl p4-g2-xtf-HTML.xsl
+scriptdata_DATA=p4-htmlview.xsl p4-corpusview-lib.xsl \
+	p4-gdl-HTML.xsl p4-gdl-render-g.xsl \
+	p4-xtf-HTML.xsl p4-html-standard.xsl p4-html-util.xsl
 
 noinst_SCRIPTS=wrapper-links.sh
 
