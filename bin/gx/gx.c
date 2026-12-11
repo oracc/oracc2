@@ -352,7 +352,8 @@ gx_output(void)
 	    xfn = "cbd.xml";
 
 	  FILE *jfp = jsn_output ? fopen(jfn, "w") : NULL;
-	  FILE *xfp = xml_output ? fopen(xfn, "w") : NULL;
+
+	  FILE *xfp = xml_output ? ('-' == *xfn ? stdout : fopen(xfn, "w")) : NULL;
 
 	  rnvif_init();
 	  if (xml_output)

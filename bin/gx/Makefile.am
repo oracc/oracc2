@@ -2,7 +2,14 @@ include ../../oracc-am-rules.txt
 
 bin_PROGRAMS=siglangx sigx sigglox glosigx gx
 
-bin_SCRIPTS=sigglo.sh gxcmp.sh
+bin_SCRIPTS=sigglo.sh gxcmp.sh gx-html.sh
+
+scriptdata_DATA=\
+	gx-letter-lists.xsl	gx-toc-banner.xsl	gxh-split-html.xsl \
+	gx-letters.xsl		gxh-articles-HTML.xsl	gxh-summaries-HTML-lib.xsl \
+	gx-summaries.xsl	gxh-overview-HTML.xsl	gxh-summaries-HTML.xsl \
+	gxh-cbd-OBF-HTML.xsl	gxh-toc-cbd.xsl 	gxh-chunk-html.xsl \
+	gxh-forms-HTML.xsl	gxh-norms-HTML.xsl	gxh-morphs-HTML.xsl
 
 gx_SOURCES=common.c gx.c o_glo.c o_jox.c o_jsn.c validate.c iterator.c o_ratts.c \
 	gx_summaries.c prefbase.c
