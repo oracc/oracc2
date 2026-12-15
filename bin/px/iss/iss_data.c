@@ -35,13 +35,15 @@ iss_data_sub(Isp *ip, struct page *p, const char *sort, const char *tsv, const c
   FILE *pfp = fopen(tsv, "w");
   if (!pfp)
     {
-      ip->err = px_err("failed to open %s\n", tsv);
+      perror(tsv);
+      ip->err = px_err("fatal: iss_data_sub[pag]: failed to open %s\n", tsv);
       return 1;
     }
   FILE *mfp = fopen(max, "w");
   if (!mfp)
     {
-      ip->err = px_err("failed to open %s\n", max);
+      perror(max);
+      ip->err = px_err("fatal: iss_data_sub[max]: failed to open %s\n", max);
       return 1;
     }
   

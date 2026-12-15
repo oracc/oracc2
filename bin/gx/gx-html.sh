@@ -26,5 +26,6 @@ if [ "$*" != "01bld/*/articles-with-periods.xml" ]; then
 	xsltproc $params $sub $scripts/gxh-split-html.xsl 01bld/$l/subpage-norm.xml
 	xsltproc $params -o 01bld/$l/subpage-morph.xml $scripts/gxh-morphs-HTML.xsl $awp
 	xsltproc $params $sub $scripts/gxh-split-html.xsl 01bld/$l/subpage-morph.xml
+	xsltproc -o $d/$l.map $ORACC/lib/scripts/gx-sig-map.xsl 01bld/$l/articles-with-periods.xml
     done
 fi

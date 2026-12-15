@@ -191,7 +191,7 @@ isp_list_method(Isp *ip)
   if (!ip->lloc.type && (isp_try_www_list(ip) || isp_try_bld_list(ip)))
     isp_list_type(ip);
   
-  if ('o' == *ip->lloc.type)
+  if ('o' == *ip->lloc.type && !strcmp(ip->lloc.type, "odo"))
     {
       char p[strlen(ip->oracc)+strlen("/pub//tokX/0")];
       sprintf(p, "%s/pub/%s/tok%c", ip->oracc, ip->project, *ip->glosdata.xis);

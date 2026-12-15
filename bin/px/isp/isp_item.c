@@ -132,7 +132,7 @@ isp_item_load(Isp *ip)
 	return 1;
     }
   else
-    ip->err = (ccp)px_err("failed to open dbi index %s::%s\n", ip->cache.sort, "itm");
+    ip->err = (ccp)px_err("isp_item_load: failed to open dbi index %s::%s\n", ip->cache.sort, "itm");
 
   return ip->err ? 1 : 0;
 }

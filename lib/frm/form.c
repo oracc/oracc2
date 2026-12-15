@@ -225,9 +225,13 @@ form_parse(const Uchar *file, size_t line, Uchar *lp, struct form *formp, Uchar 
 	  if (lp)
 	    {
 	      *lp++ = '\0';
+	      formp->lang = pool_copy(formp->lang, form_pool);
 	      formp->form = lp;
 	      if ((lp = (Uchar*)strchr((char*)lp,'=')))
-		*lp++ = '\0';
+		{
+		  formp->form = pool_copy(formp->form, form_pool);
+		  *lp++ = '\0';
+		}
 	      else
 		{
 		  mesg_vwarning((char*)file,line,"%s: no '=' found after FORM", err_lp);

@@ -37,7 +37,7 @@ if [ -r $g2c ]; then
     #	    echo ">>>l2-glomanager -webdir=$webdir -conf $xcf -cbdlang $l"
     l2-glomanager.plx -webdir=$webdir -conf $xcf -cbdlang $l
     #	    echo g2c-sig-map
-    xsltproc $ORACC/lib/scripts/g2c-sig-map.xsl 01bld/$l/articles.xml >$webdir/cbd/$l/$l.map
+    xsltproc $ORACC/lib/scripts/g2c-sig-map.xsl 01bld/$l/articles-with-periods.xml >$webdir/cbd/$l/$l.map
 	    
     #	    echo xff
     xfftab=`oraccopt . cbd-forms-table`
@@ -54,7 +54,7 @@ fi
 
 # Index the glossary
 mkdir -p $oracc/pub/$project/cbd/$l
-$oracc/bin/secbdx -p $project -l $l 01bld/$l/articles.xml
+$oracc/bin/secbdx -p $project -l $l 01bld/$l/articles-with-periods.xml
 if [ "$l" = "sux" ]; then
     $oracc/bin/lex-tis.sh
 fi

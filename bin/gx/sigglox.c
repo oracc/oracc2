@@ -5,6 +5,7 @@
 /* Turn .sig into .glo: N.B. this program is standalone and does not
    use lib/cbd so it uses Form not CForm */
 
+int verbose = 0;
 int parser_status = 0;
 struct cbd* curr_cbd;
 struct entry*curr_entry;
@@ -38,9 +39,11 @@ static void register_form(Form *fp);
 static void
 sgx_one_sig(unsigned const char *sig/*, const char *tid, const char *cnt*/)
 {
+  if (verbose)
+    fprintf(stderr, "sgx_one_sig: %s\n", sig);
   if (!hash_find(hsigs, sig))
     {
-      hash_add(hsigs, sig, "");
+      hash_add(hsigs, pool_copy(sig, p), "");
       static Form f;
       memset(&f, '\0', sizeof(Form));
       form_parse((uccp)file, line, pool_copy((uccp)sig,p), &f, NULL);
@@ -202,7 +205,7 @@ main(int argc, char * const *argv)
   collate_set_tiles_i();
   mem_entries = memo_init(sizeof(Entry), 1024);
 
-  options(argc,argv,"a:d:o:p:");
+  options(argc,argv,"a:d:o:p:v");
 
   if (argv[optind])
     {
@@ -296,6 +299,9 @@ opts(int argc, const char *arg)
       break;
     case 'p':
       project = arg;
+      break;
+    case 'v':
+      ++verbose;
       break;
     default:
       return 1;

@@ -27,8 +27,8 @@ if [ -s 01tmp/odo-glo-langs ]; then
 	else
 	    g=""
 	fi
-	echo gx $g -k -o $awp 01bld/$a/$a.sgl
-	gx $g -k -o - 01bld/$a/$a.sgl | \
+	echo gx -K $g -k -o $awp 01bld/$a/$a.sgl
+	gx $g -K -k -o - 01bld/$a/$a.sgl | \
 	    xsltproc $oscripts/gx-letters.xsl - >$awp
 	xsltproc $oscripts/gx-letter-lists.xsl $awp >01bld/$a/letter_ids.tab
 	xsltproc $oscripts/gx-toc-banner.xsl $awp >01bld/$a/toc-banner.xml

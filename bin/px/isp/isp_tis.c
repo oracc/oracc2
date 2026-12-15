@@ -34,6 +34,6 @@ isp_tis_list(Isp *ip)
       dbx_term(dp);
     }
   else
-    ip->err = "fatal: failed to open .dbh/.dbi database";
+    ip->err = "fatal: isp_tis_list: failed to open .dbh/.dbi database";
   return ip->err ? 1 : 0;
 }
