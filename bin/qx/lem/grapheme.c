@@ -62,12 +62,12 @@ grapheme_inherit_preceding_properties(void)
 }
 
 void
-grapheme_decr_start_column()
+grapheme_decr_start_column(void)
 {
   --start_column;
 }
 void
-grapheme_end_column_logo()
+grapheme_end_column_logo(void)
 {
   curr_node->l.end_column |= G_LOGO;
 }

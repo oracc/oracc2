@@ -6,6 +6,7 @@
 #include "../cat/fields.h"
 
 FILE *f_log;
+const char *file;
 
 #undef C
 #define C(x) #x,

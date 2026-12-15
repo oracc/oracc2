@@ -9,13 +9,13 @@
 int interchangeable_flag;
 
 void
-begin_interchangeable ()
+begin_interchangeable (void)
 {
   ++interchangeable_flag;
   begin_parallels ();
 }
 void
-end_interchangeable ()
+end_interchangeable (void)
 {
   end_parallels ();
   --interchangeable_flag;

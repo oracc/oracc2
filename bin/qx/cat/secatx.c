@@ -9,6 +9,7 @@
 #undef C
 #define C(x) #x,
 
+const char *file;
 FILE *f_log;
 
 static struct est *estp;
@@ -296,7 +297,7 @@ const char *prog = "secatx";
 int major_version = 6, minor_version = 0, verbose;
 const char *usage_string = "-p [project] [-s]";
 void
-help ()
+help (void)
 {
   printf("  -p [project] Gives the name of the project; required\n");
   printf("  -s           Read input from stdin rather than PQ ids\n");

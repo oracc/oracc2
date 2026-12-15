@@ -36,7 +36,7 @@ se_run(struct qxdata *qp, struct sdata *sdp)
 
   const char **tokv = qp->srchv ? qp->srchv : (const char **)(qp->argv+qp->argc);
 
-  atf2utf_init();
+  /*atf2utf_init();*/ /* This now uses static initialization */
   charsets_init();
   langtag_init();
   tokinit();
