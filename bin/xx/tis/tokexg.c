@@ -295,7 +295,7 @@ int
 main(int argc, char **argv)
 {
   options(argc,argv,"d:nl:p:s");
-  Vido *vp = vido_init('t', 0);
+  Vido *vp = vido_init('g', 0);
   fpool = pool_init();
   forms_load();
   if (project)

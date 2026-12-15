@@ -7,7 +7,7 @@ const char *curr_project = NULL;
 static Dbi_index*dip;
 static int cache_size = 32;
 
-const char *curr_index = "tok";
+const char *curr_index = NULL;
 const char *index_dir = NULL;
 const char *outfile = NULL;
 int no_triple_output = 0;
@@ -72,7 +72,7 @@ main(int argc, char * const*argv)
 
   Vido *vp = vido_init('v', 1);
   
-  dip = dbi_create(curr_index,
+  dip = dbi_create("tok",
 		  index_dir,
 		  500000,
 		  sizeof(struct location8),
