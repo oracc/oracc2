@@ -20,6 +20,7 @@ static const char *wrapper_err = NULL;
 
 Hash*sparms;
 
+const char *file;
 const char *invoke;
 const char *infile;
 const char *listfile;
@@ -139,6 +140,7 @@ files(void)
   char **f = NULL;
   if (infile)
     {
+      file = infile;
       f = malloc(2*sizeof(char*));
       f[0] = (char*)infile;
       f[1] = NULL;
