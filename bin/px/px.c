@@ -4,7 +4,7 @@
 #include "pxdefs.h"
 
 int precomputing = 0;
-
+const char *file;
 extern int what(Isp *ip);
 
 int
@@ -17,6 +17,8 @@ main(int argc, char **argv)
   mesg_init();
 
   Isp *ip = isp_init();
+
+  ip->verbose = 1;
 
   const char *hal = getenv("HTTP_ACCEPT_LANGUAGE");
   if (hal)

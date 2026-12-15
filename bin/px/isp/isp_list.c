@@ -81,7 +81,7 @@ isp_list_create(Isp *ip)
 	    file_copy(ip->lloc.path, ip->cache.list);
 	}
     }
-  else if ('t' == *ip->lloc.type)
+  else if ('t' == *ip->lloc.type || 'o' == *ip->lloc.type)
     return isp_tis_list(ip);
   else if (!strcmp(ip->lloc.type, "xtl"))
     return isp_xtl_list(ip);
@@ -158,9 +158,17 @@ isp_list_type(Isp *ip)
 	  strcpy(l,ip->glosdata.xis);
 	  ip->lloc.type = "xis";
 	  p = strchr(l, '.');
-	  *p = '\0';
-	  ip->lloc.lang = (ccp)pool_copy((uccp)l, ip->p);
-	  *p = '.';
+	  if (p)
+	    {
+	      *p = '\0';
+	      ip->lloc.lang = (ccp)pool_copy((uccp)l, ip->p);
+	      *p = '.';
+	    }
+	  else
+	    {
+	      ip->lloc.type = "odo";
+	      ip->lloc.lang = ip->glos;
+	    }
 	}
       else if ('t' == *ip->list_name && strlen(TIS_TEMPLATE) == strlen(ip->list_name))
 	ip->lloc.type = "tis";
@@ -183,7 +191,21 @@ isp_list_method(Isp *ip)
   if (!ip->lloc.type && (isp_try_www_list(ip) || isp_try_bld_list(ip)))
     isp_list_type(ip);
   
-  if ('w' == *ip->lloc.type) /* www */
+  if ('o' == *ip->lloc.type)
+    {
+      char p[strlen(ip->oracc)+strlen("/pub//tokX/0")];
+      sprintf(p, "%s/pub/%s/tok%c", ip->oracc, ip->project, *ip->glosdata.xis);
+      ip->lloc.dbpath = (ccp)pool_copy((uccp)p, ip->p);
+      ip->lloc.dbname = "tok";
+      ip->lloc.method = "xisdb";
+      ip->lloc.key = ip->glosdata.xis;
+      if (isp_list_dbx(ip))
+	{
+	  ip->err = "xis database %s/tok.dbh not found\n";
+	  ip->errx = ip->lloc.dbpath;
+	}      
+    }
+  else if ('w' == *ip->lloc.type) /* www */
     {
       if (!ip->lloc.method && isp_try_www_list(ip) && isp_try_bld_list(ip))
 	{
@@ -227,6 +249,7 @@ isp_list_method(Isp *ip)
       ip->lloc.dbpath = (ccp)pool_copy((uccp)p, ip->p);
       ip->lloc.dbname = "tok";
       ip->lloc.method = "dbx";
+      ip->lloc.key = ip->glosdata.xis;
       if (isp_list_dbx(ip))
 	{
 	  ip->err = "tok/tis database %s/tok.dbh not found\n";

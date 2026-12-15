@@ -4,6 +4,7 @@
 #include "pxdefs.h"
 #include "isp/isp.h"
 
+const char *file;
 int precomputing;
 
 int

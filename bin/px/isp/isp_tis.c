@@ -9,6 +9,9 @@ isp_tis_list(Isp *ip)
     {
       Unsigned32 len;
       dp->h.sep_char = '\n';
+      if (ip->verbose)
+	fprintf(stderr, "isp: isp_tis_list: looking for key %s in db %s:%s\n",
+		ip->lloc.key, ip->lloc.dbpath, ip->lloc.dbname);
       const Loc8*l8p = dbx_key(dp, ip->lloc.key, &len);
       if (l8p)
 	{
