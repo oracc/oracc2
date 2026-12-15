@@ -24,7 +24,7 @@
     <xsl:value-of select="@dc:title"/>
     <xsl:text>&#x9;</xsl:text>
     <xsl:value-of select="concat('L',format-number(count(preceding-sibling::*)+1,'000'))"/>
-    <xsl:text>&#xa;</xsl:text>
+    <xsl:text>&#x9;</xsl:text>
   </xsl:for-each>
 </xsl:template>
 
