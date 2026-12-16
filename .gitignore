@@ -272,6 +272,7 @@ bin/bx/map-jrnser.xsl
 bin/dx/odox.c
 bin/dx/odox-install.sh
 bin/dx/dxx/dx-install.sh
+bin/dx/odo/controller/odo
 bin/dx/odo/tasks/odo-cvs-checkout.sh
 bin/dx/odo/tasks/odo-cvs-refresh.sh
 bin/dx/odo/tasks/odo-dir-links.sh

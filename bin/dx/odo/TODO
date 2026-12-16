@@ -1,0 +1,9 @@
+More stuff needs to look in proj/02pub and pub/proj
+
+-atfinstall needs a config option to run every time oracc build is done
+ 	    or only be run manually
+	    NO: atfinstall replaced by -i option of ax
+
+glo needs ns-art-outlines.sh/plx and lex data from odo-gloss-htm-wrapup
+
+
