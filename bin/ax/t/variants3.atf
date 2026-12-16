@@ -1,0 +1,16 @@
+&Q000332 = Enki and Ninḫursaŋa
+@composite
+#project: ucsl/etcsl
+#atf: use unicode
+#atf: use math
+#etcsl: text-id=c.1.1.1
+#key: after http://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?text=c.1.1.1&display=Crit&charenc=gcirc#
+
+34. u₃ {m}niŋ₂-dug₄-ga-ni saŋŋa (1:nibru{ki}:1) ba-an-dab₅
+#lem: u[and]; Niŋdugani[1]PN; saŋŋa[an official]; Nibru[1]SN; dab[seize]
+#etcsl: line-id=34
+
+:34v.1.1: ($1 ms. has instead:$) nibru{ki}-a
+#lem: Nibru[1]SN
+
+35. a

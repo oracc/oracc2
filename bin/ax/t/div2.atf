@@ -1,0 +1,40 @@
+&Q000795 = Proverbs: collection 1
+@composite
+#project: ucsl/etcsl
+#atf: use unicode
+#atf: use math
+#etcsl: text-id=c.6.1.01
+#key: after http://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?text=c.6.1.01&display=Crit&charenc=gcirc#
+
+@div segment A
+
+A.1.1.1. niŋ₂-gen₆-na-da
+#lem: niŋgina[truth]
+#etcsl: line-id=A.1.1.1
+
+#note: cf. 6.2.3: UET 6/2 291 ll. 1-2, 6.2.5: YBC 8713 ll. 1-2
+
+@variants
+
+#note: some variants are:
+
+A.1.2.2. niŋ₂-erim₂-e
+#lem: niŋerim[evil]
+#etcsl: line-id=A.1.2.2
+
+#note: cf. 6.2.3: UET 6/2 291 l. 3, 6.2.5: YBC 8713 l. 3
+
+A.1.3.3. niŋ₂ gu₂
+#lem: niŋ[thing]; gu[neck]
+#etcsl: line-id=A.1.3.3
+
+@variant
+
+A.1.3.4. niŋ₂ gu₂
+#lem: niŋ[thing]; gu[neck]
+#etcsl: line-id=A.1.3.3
+
+@endvariants
+
+@end segment
+

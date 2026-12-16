@@ -1,0 +1,50 @@
+&P000725 = UET 2, 264
+#version: 0.1
+#atf: lang qpc
+#atf def linktext A = Q000002 = Archaic Lu A
+@obverse
+@column 1
+1. 1(N01) , [...] X
+>>A 21
+2. 1(N01) , GAL~a# NI~b
+>>A 23
+3. 1(N01) , GAL~a# KISAL~b1
+>>A 22
+4. 1(N01) , GAL~a# SILA4~a#
+>>A 24
+5. 1(N01) , [...]
+>>A 25
+6. 1(N01) , [...] BU~a#
+>>A 26
+7. 1(N01) , GAL~a NESAG2~a
+>>A 27
+8. 1(N01) , [...]
+>>A 28
+@column 2
+1. 1(N01) , [...]
+>>A 37
+2. 1(N01) , GAL~a ERIN#
+>>A 38
+3. 1(N01) , GAL~a [...]
+>>A 39
+4. 1(N01) , GAL~a# [...]
+>>A 40
+5. 1(N01) , [...]
+>>A 41
+@reverse
+@column 1
+1. [...] , MUSZ3~a# SI A AMA~b# X [...]
+
+&P000726 = UET 2, 299
+#version: 0.1
+#atf: lang qpc
+#atf def linktext A = Q000002 = Archaic Lu A
+@obverse
+@column 1
+1. 1(N01) , [...] |1(N58).BAD~a|#
+>>A 12
+2. 1(N01) , EN~a# IB~a
+>>A 13
+3. 1(N01) , GAL~a# SZITA~a1
+>>A 14
+4. 1(N01) , ABGAL

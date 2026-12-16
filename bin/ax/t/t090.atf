@@ -1,0 +1,14 @@
+&P227777 = MSL 13, 15 B2
+#project: dcclt
+#atf: use lexical
+#atf: use legacy
+#atf: use unicode
+#link: def A = dcclt:Q000050 = OB Nippur Izi
+# CBS 14144; catchline to OB Izi II
+
+@obverse
+1.	a
+
+@column 2
+@catchline
+24.	a₂

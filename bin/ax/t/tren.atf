@@ -1,0 +1,10 @@
+&P345452 = BM 13930
+#project: obel
+#atf: use unicode
+#atf: use math
+# CT 15, pl. 16-17
+# Sjöberg MNS 44ff.
+@obverse
+1. a
+#lem: a[water]
+#tr.en: Water @i{really} water.

@@ -1,0 +1,14 @@
+&P310404 = MSLSSI, 17-27
+#project: dcclt
+#atf: use unicode
+
+#link: parallel dcclt:P447995 = Anonymous 447995
+#link: parallel dcclt:P346894 = UET 6, 0857
+
+@include dcclt:P229352 = SLT 16
+@include dcclt:P229351 = SLT 027 # r
+
+# comment 1
+# comment 2
+# comment 3
+# comment 4

@@ -1,0 +1,15 @@
+&Q000795 = Proverbs: collection 1
+@composite
+#project: ucsl/etcsl
+#atf: use unicode
+#atf: use math
+#etcsl: text-id=c.6.1.01
+#key: after http://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?text=c.6.1.01&display=Crit&charenc=gcirc#
+
+@div version 1 (Version A)
+
+A.1.1.1. niŋ₂-gen₆-na-da
+#lem: niŋgina[truth]
+#etcsl: line-id=A.1.1.1
+
+@end version

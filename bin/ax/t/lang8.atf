@@ -1,0 +1,8 @@
+&P229039 = MSL 14, 029 Lg
+#project: dcclt
+#atf: use unicode
+#atf: use lexical
+#lemmatizer: sparse do sv eq tx
+
+2'.  !tx [...] = %ob ša-am#-[...]
+#lem: u; u

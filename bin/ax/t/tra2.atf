@@ -1,0 +1,36 @@
+&Q000332 = Enki and Ninḫursaŋa
+@composite
+#project: ucsl/etcsl
+#atf: use unicode
+#atf: use math
+#etcsl: text-id=c.1.1.1
+#key: after http://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?text=c.1.1.1&display=Crit&charenc=gcirc#
+
+1. iri{ki} kug-kug-ga-am₃ e-ne ba-am₃-me-en-ze₂-en kur dilmun{ki} kug-ga-am₃
+#lem: iri[city]; kug[pure]; ane[he]; ba[allot]; kur[mountain(s)]; Dilmun[1]GN; kug[pure]
+#etcsl: line-id=1
+
+2. ki-en-gi kug-ga e-ne ba-am₃-me-en-ze₂-en kur dilmun{ki} kug-ga-am₃
+#lem: Kengir[1]; kug[pure]; ane[he]; ba[allot]; kur[mountain(s)]; Dilmun[1]GN; kug[pure]
+#etcsl: line-id=2
+
+3. kur dilmun{ki} kug-ga-am₃ kur dilmun sikil-am₃
+#lem: kur[mountain(s)]; Dilmun[1]GN; kug[pure]; kur[mountain(s)]; Dilmun[1]GN; sikil[pure]
+#etcsl: line-id=3
+
+4. kur dilmun{ki} sikil-am₃ kur dilmun{ki} dadag-ga-am₃
+#lem: kur[mountain(s)]; Dilmun[1]GN; sikil[pure]; kur[mountain(s)]; Dilmun[1]GN; dadag[bright]
+#etcsl: line-id=4
+
+
+@translation labeled en project
+
+
+
+
+
+
+
+
+@(1 = 1-4) Pure are the cities -- and you are the ones to whom they are allotted. Pure is @wGN{Dilmun} land. Pure is @wGN{Sumer} -- and you are the ones to whom it is allotted. Pure is @wGN{Dilmun} land. Pure is @wGN{Dilmun} land. Virginal is @wGN{Dilmun} land. Virginal is @wGN{Dilmun} land. Pristine is @wGN{Dilmun} land.
+

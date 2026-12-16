@@ -1,0 +1,8 @@
+&P229039 = MSL 14, 029 Lg
+#project: dcclt
+#atf: use unicode
+#atf: use lexical
+#lemmatizer: sparse do sv
+
+8'.  # %ob |SAG×KAK| 	" %s a
+#lem: muhhu[skull]N$muhhum

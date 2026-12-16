@@ -1,0 +1,41 @@
+
+&P142095 = YOS 04, 031
+#project: epsd2/admin/ur3
+#atf: use unicode
+#version: 0.1
+#atf: lang sux
+#Falkenstein NG 2, 130
+@tablet
+@obverse
+1. ka idigna-ta
+#lem: kag[mouth]; Idigna[1]WN
+2. dar pa₄ li-[...]-dam-x-[še₃]
+#lem: X; par[(small) canal]; u
+3. 1(geš₂) 1(u) ninda gid₂
+#lem: n; n; nindan[unit of length]; gid[long]
+4. i₇-du₆-nunuz-ka-kam
+#lem: I₇.du₆.nunuz[00]WN
+5. dab₅-be₂-še₃
+#lem: Dab₅.be₂[00]PN+.*eE
+6. ki AŠ-DU-peš-e
+#lem: ki[place]; AŠ.DU.peš[00]PN\l
+7. a ga-gid₂ bi₂-in-du₁₁-ga
+#lem: a[water]; gid[drag]; dug[speak]
+@reverse
+1. e₂-gal inim ba-an-ku₄
+#lem: egal[palace]+.*a; inim[word]; kur[enter]
+2. AŠ-DU-peš
+#lem: AŠ.DU.peš[00]PN
+3. di-bi-ta ba-tak₄
+#lem: did[lawsuit]; taka[set aside]
+@witnesses
+4. igi e₂-a-i₃-li₂-še₃
+#lem: igi[face]; Eaʾili[0]PN
+5. igi lu₂-{d}nanna-še₃
+#lem: igi[face]; Lunanna[0]PN
+6. igi {d}er₃-ra-gu₂-ra-ad {lu₂}kin-gi₄-a lugal-<še₃>
+#lem: igi[face]; Er₃.ra.gu₂.ra.ad[00]PN; kiŋgia[messenger]; lugal[king]
+@date
+7. mu {geš}gu-za {d}en-lil₂-la₂ ba-dim₂
+#lem: mu[year]; guza[chair]; Enlil[1]DN+.*ak; dim[create]
+

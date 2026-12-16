@@ -1,0 +1,20 @@
+&P255527 = UM 29-13-596 + N 4188
+#project: obel
+#atf: use unicode
+#atf: use legacy
+#atf: use math
+$ (after https://www.ebl.lmu.de/fragmentarium/UM.29-13-596)
+$ (eBL edition used here last revised 2020-12-23T16:44:20.116529)
+
+$ (transliteration by eBL user: Peterson)
+$ (revised by eBL user: Peterson)
+$ (lemmatization for Oracc by Steve Tinney and Niek Veldhuis)
+
+1'. [...] %s u₃ [...] & ...
+#lem: u; u; u; u
+
+#wid 127 163 205 244 
+
+2'. [...] x %s DU₃-ra-a-ta &  %ob i [...]
+#lem: u; u; X; ina[in]PRP$i; u
+

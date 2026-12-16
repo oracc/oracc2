@@ -1,0 +1,14 @@
+&Q000333 = Enki and Ninmaḫ
+@composite
+#project: ucsl/etcsl
+#atf: use unicode
+#atf: use math
+#etcsl: text-id=c.1.1.2
+#key: after http://etcsl.orinst.ox.ac.uk/cgi-bin/etcsl.cgi?text=c.1.1.2&display=Crit&charenc=gcirc#
+
+66. (1:peš-bi [ŋiri₃ 2] hum ŋiri₃ dab₅-ba-a [am₃-ma-ni-in-dim₂]:1)
+#lem: n; ŋiri[foot]; n; hum[snap off]; ŋiri[foot]; dab[seize]; dim[create]
+#etcsl: line-id=66
+
+:66v.1.1: ($1 ms. has instead:$) [lu₂] peš-bi {lu₂}lil u₃-tud-bi lu₂-u₃ am₃-ma-[...]
+#lem: lu[person]; n; lil[fool]; utud[give birth (to)]; lu[person]; X

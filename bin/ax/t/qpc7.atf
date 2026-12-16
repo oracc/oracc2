@@ -1,0 +1,9 @@
+&P000106 = ATU 3, pl. 001, W 15895,bk
+#project: dcclt
+#version: 0.1
+#atf: lang qpc
+#atf: use ascii
+#link: def A = dcclt:Q000002 = Archaic Lu A
+@obverse
+@column 1
+1.  GIR3@g~a

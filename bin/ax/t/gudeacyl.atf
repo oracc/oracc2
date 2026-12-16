@@ -1,0 +1,22 @@
+&Q000377 = The building of Ninŋirsu's temple (Gudea, cylinders A and B)
+#project: ucsl/etcsl
+#atf: use unicode
+#atf: use math
+#etcsl: text-id=c.2.1.7
+##@cylinder A
+
+## cut
+
+@object cylinder A
+
+@column 1
+
+1. a
+#etcsl: line-id=1
+
+@object cylinder B
+
+@column 1
+
+1. a
+#etcsl: line-id=815

@@ -1,0 +1,10 @@
+&Q000038 = Ebla Sign List
+@composite
+#project: dcclt
+#link: def A = dcclt:Q000003 = ED Lu A
+#atf: use unicode
+#atf: use lexical
+#lemmatizer: sparse do sv
+
+97.	# lu₂ gidim	~ GIDIM " nu-ga-ti#-mu#-um#
+#lem: lu[person]; gidim[ghost]
