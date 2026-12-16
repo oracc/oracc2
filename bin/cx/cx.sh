@@ -60,10 +60,13 @@ else
 	    fi
 	    cx-union.sh $catouter $catlocal $catextra
 	fi
+	if [ -s 01bld/cat/union.tsv ]; then
+	    tx -f -t 01bld/cat/union.tsv
+	fi
 	if [ "$catlocal$catouter$catextra" != "" ]; then
 	    odo_time "catalogue installing from 01bld/cat/union.tsv"
 	    ${bin}/cx -p$proj 01bld/cat/union.tsv | \
-		tee 01bld/cdlicat.xmd | ${bin}/xmlsplit -v
+		tee 01bld/cdlicat.xmd | ${bin}/xmlsplit
 	    if [ -r 01bld/sortinfo.tab ]; then
 		${bin}/pgcsix 01bld/sortinfo.tab && mv 01bld/sortinfo.csi 02pub/
 	    fi
