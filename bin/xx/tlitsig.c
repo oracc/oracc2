@@ -6,7 +6,8 @@
 #include <xml.h>
 #include <xnn.h>
 #include <ns-gdl.h>
-#include <gdl.h>
+#include <gdllib.h>
+#include <gdlparse.h>
 #include <gvl.h>
 #include <lng.h>
 
@@ -21,7 +22,7 @@ int verbose;
 int status;
 int rnvtrace;
 
-extern int gdl_flex_debug, gdldebug, gdl_orig_mode;
+extern int gdl_flex_debug, gdldebug;/*, gdl_orig_mode;*/
 
 int arg_depth = 0;
 int backward = 0;
@@ -138,7 +139,7 @@ main(int argc, char **argv)
   gdl_flex_debug = gdldebug = 0;
   gdl_set_word_id("w");  
   gdl_legacy_lexer(0);
-  options(argc, argv, "abcdf:hinop:PrstvwW");
+  options(argc, argv, "abcdf:hinop:Prstvw");
 
   gdlxml_setup();
   if (!strcmp(project, "pcsl"))
@@ -146,7 +147,8 @@ main(int argc, char **argv)
   else
     gvl_setup(project, project, "020"); /*FIXME*/
   lang_init();
-  gdlparse_init();
+  Tree *tp = tree_init();
+  gdlparse_init(tp->tm, gdl_GDL());
   
   if (argv[optind])
     {
@@ -219,9 +221,6 @@ opts(int opt, const char *arg)
       break;
     case 'v':
       validate = 1;
-      break;
-    case 'W':
-      gdl_word_mode = 1;
       break;
     case 'w':
       wrapper = 1;

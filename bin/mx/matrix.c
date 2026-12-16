@@ -125,7 +125,7 @@ main (int argc, char **argv)
   options (argc, argv, "abcdE:efklmo:prstvw:xX4");
   srcs_init ();
   gdlif_init();
-  atf2utf_init();
+  /*atf2utf_init();*/
   mesg_init();
   collate_init ((uccp)"unicode");
 

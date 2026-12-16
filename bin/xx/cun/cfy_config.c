@@ -1,7 +1,8 @@
 #include <oraccsys.h>
 #include <stddef.h>
 #include <tree.h>
-#include <gdl.h>
+#include <gdllib.h>
+#include <gdlparse.h>
 #include "cfy.h"
 #include "cfy.tab.h"
 
@@ -246,7 +247,7 @@ cfy_cfg_load(Cfy *c, const char *cfgpath)
 	  hash_add(c->hconfigs, (uccp)c->cfg->path, c->cfg);
 	  c->cfg->hsubhead = hash_create(128);
 	  c->cfg->hsubkeys = hash_create(128);
-	  gdl_init();
+	  gdllib_init();
 	  gvl_setup("osl", "osl", "020");
 	  extern const char *curr_ccf;
 	  extern FILE *cfyin;
@@ -254,7 +255,7 @@ cfy_cfg_load(Cfy *c, const char *cfgpath)
 	  cfyin = cfp;
 	  cfyparse();
 	  fclose(cfp);
-	  gdl_term();
+	  gdllib_term();
 
 	  if (cfy_cfg_status)
 	    {

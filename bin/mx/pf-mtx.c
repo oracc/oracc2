@@ -5,7 +5,7 @@
 #include <oraccsys.h>
 #include "pf_lib.h"
 #include "variants.h"
-#include "gdl.h"
+#include "gdllib.h"
 
 #define P0(a) 		fprintf(ipf->output_fp,"%s",(a))
 #define P1(f,a)		fprintf(ipf->output_fp,(f),(a))
