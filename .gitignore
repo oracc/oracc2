@@ -338,8 +338,10 @@ bin/xx/cun/cfy.sh
 bin/xx/fonts/ofpx
 bin/xx/tis/tisdiv.c
 bin/xx/fonts/oslfiles.sh
-bin/xx/wrapper/p4-g2-gdl-HTML.xsl
-bin/xx/wrapper/p4-g2-xtf-HTML.xsl
+bin/xx/wrapper/p4-corpusview-lib.xsl
+bin/xx/wrapper/p4-gdl-HTML.xsl
+bin/xx/wrapper/p4-html-standard.xsl
+bin/xx/wrapper/p4-xtf-HTML.xsl
 bin/xx/wrapper/wrapper-links.sh
 bin/xx/wrapper/xsltx.c
 bin/zx/xmdx
