@@ -1,5 +1,6 @@
 #!/bin/sh
 #set -x
+. ${ORACC}/bin/odo-func.sh
 flds=`oraccopt . outline-special-sort-fields`
 if [ "$flds" != "" ]; then
     spec=1
@@ -25,7 +26,7 @@ rm -fr 02pub/p4.d
 mkdir -p 02pub/p4.d
 
 for a in $sorts ; do
-    echo $0: issx -C${ORACC_BUILDS} -P -r $a -j $p
+    odov $0: issx -C${ORACC_BUILDS} -P -r $a -j $p
     issx -C${ORACC_BUILDS} -P -r $a -j $p
     ( cd ${ORACC_BUILDS}/$p/02pub/p4.d/outlined.lst/$a ; tx -u -d . -n itm >itm.tsv )
 done
@@ -46,7 +47,7 @@ if [ "$spec" = "1" ] && [ -s 01bld/lists/txtindex.lst ]; then
 	sorts="1"
     fi
     for a in $sorts ; do
-	echo $0: issx -C${ORACC_BUILDS} -P -r $a -j $p -l txtindex.lst
+	odov echo $0: issx -C${ORACC_BUILDS} -P -r $a -j $p -l txtindex.lst
 	issx -C${ORACC_BUILDS} -P -r $a -j $p -l txtindex.lst
 	( cd ${ORACC_BUILDS}/$p/02pub/p4.d/txtindex.lst/$a ; tx -u -d . -n itm >itm.tsv )
     done
