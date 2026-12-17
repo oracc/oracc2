@@ -1,1 +1,1 @@
-SUBDIRS=controller commands tasks
+SUBDIRS=controller commands tasks legacy

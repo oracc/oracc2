@@ -32,7 +32,7 @@ static const char *usage_string = "[OPTIONS] [-I input-type] [-O output-type] -i
 const char *out_dir = NULL, *merge_glo = NULL, *parent_glo = NULL, *entry_lines_fn = NULL;
 
 const char *gfn = NULL, *jfn = NULL, *xfn = NULL;
-
+const char *gx_log_fn = NULL;
 const char *kis_file = "02pub/l.tpc";
 
 extern int cbd_flex_debug;
@@ -424,7 +424,22 @@ main(int argc, char **argv)
   extern int gdl_flex_debug, gdldebug;
   program_values(prog, major_version, minor_version, usage_string, NULL);
   status = 0;
-  options(argc,argv,"A:I:O:b:E:e:f:G:gi:o:CchjJKk::l::m:P:p:RrsStTwxXv");
+  options(argc,argv,"A:I:O:b:E:e:f:G:gi:o:CchjJKk::l::L::m:P:p:RrsStTwxXv");
+
+  if (gx_log_fn)
+    {
+      FILE *x = fopen(gx_log_fn, "w");
+      if (x)
+	{
+	  fclose(x);
+	  (void)freopen(gx_log_fn, "a", stderr);
+	}
+      else
+	{
+	  fprintf(stderr, "gx: unable to write log file %s\n", gx_log_fn);
+	  exit(1);
+	}
+    }
 
   gdl_flex_debug = gdldebug = cbd_flex_debug = cbddebug = trace_mode;
   /*gdl_word_mode = 1;*/
@@ -524,9 +539,9 @@ int opts(int och, const char *oarg)
   switch (och)
     {
     case 'I':
-      if (!(input_method = iomethod(optarg, strlen(optarg))))
+      if (!(input_method = iomethod(oarg, strlen(oarg))))
 	{
-	  fprintf(stderr, "gx: unknown input method: %s\n", optarg);
+	  fprintf(stderr, "gx: unknown input method: %s\n", oarg);
 	  status = 1;
 	}
       break;
@@ -534,9 +549,9 @@ int opts(int och, const char *oarg)
 #if 1
       out_dir = oarg;
 #else
-      if (!(output_method = iomethod(optarg, strlen(optarg))))
+      if (!(output_method = iomethod(oarg, strlen(oarg))))
 	{
-	  fprintf(stderr, "gx: unknown output method: %s\n", optarg);
+	  fprintf(stderr, "gx: unknown output method: %s\n", oarg);
 	  status = 1;
 	}
 #endif
@@ -544,7 +559,7 @@ int opts(int och, const char *oarg)
     case 'a':
       break;
     case 'b':
-      bases_file = optarg;
+      bases_file = oarg;
       break;
     case 'C':
       cmp_mode = 1;
@@ -557,17 +572,17 @@ int opts(int och, const char *oarg)
       cbddebug = 1; /* = tg2debug */
       break;
     case 'E':
-      entry_lines_fn = optarg;
+      entry_lines_fn = oarg;
       break;
     case 'e':
-      efile = errmsg_fn = optarg;
+      efile = errmsg_fn = oarg;
       break;
     case 'f':
-      dotforms_file = optarg;
+      dotforms_file = oarg;
       break;
     case 'G':
       glo_output = 1;
-      gfn = optarg;
+      gfn = oarg;
       jsn_output = xml_output = 0;
       break;
     case 'g':
@@ -577,7 +592,7 @@ int opts(int och, const char *oarg)
       usage();
       break;
     case 'i':
-      input_file = optarg;
+      input_file = oarg;
       break;
     case 'J':
       xml_output = 0;
@@ -589,28 +604,31 @@ int opts(int och, const char *oarg)
       break;
     case 'k':
       keys = 1;
-      if (optarg)
-	kis_file = optarg;
+      if (oarg)
+	kis_file = oarg;
+      break;
+    case 'L':
+      gx_log_fn = oarg ? oarg : "gx.log";
       break;
     case 'l':
-      if (optarg)
-	log_file = optarg;
+      if (oarg)
+	log_file = oarg;
       else
-	log_file = "gx.log";
+	log_file = "gx-kis.log";
       break;
     case 'm':
-      merge_glo = optarg;
+      merge_glo = oarg;
       break;
     case 'n':
       break;
     case 'o':
-      xfn = output_file = optarg;
+      xfn = output_file = oarg;
       break;
     case 'P':
-      parent_glo = optarg;
+      parent_glo = oarg;
       break;
     case 'p':
-      project = optarg;
+      project = oarg;
       break;
     case 'R':
       dupform_reverse = 1;

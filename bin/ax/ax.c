@@ -17,6 +17,7 @@
 #include "ax_reader.h"
 
 const char *error_fn = NULL;
+const char *ax_log_fn = NULL;
 
 struct atf_files atf_files;
 
@@ -244,11 +245,26 @@ main(int argc, char * const*argv)
 {
   extern int agdebug, ag_flex_debug; /* yydebug in gdl.y */
   char *xpd_n = NULL;
+
   f_log = stderr;
-
   gdl_flex_debug = gdldebug = 0;
-  options(argc, argv, "ACDce::fgGiI:lmp:rstuvx");
+  options(argc, argv, "ACDce::fgGiI:lL::mp:rstuvx");
 
+  if (ax_log_fn)
+    {
+      FILE *x = fopen(ax_log_fn, "w");
+      if (x)
+	{
+	  fclose(x);
+	  f_log = freopen(ax_log_fn, "w", stderr);
+	}
+      else
+	{
+	  fprintf(stderr, "ax: unable to write log file %s\n", ax_log_fn);
+	  exit(1);
+	}
+    }
+  
   if (!project)
     {
       char *xpd_00lib_n(void);
@@ -371,13 +387,16 @@ opts(int opt, const char *arg)
       atf_install_lst = list_create(LIST_SINGLE);
       break;
     case 'I':
-      inputs_from_file = optarg;
+      inputs_from_file = arg;
       break;
 #if 0
     case 'L':
       line_trace = 1;
       break;
 #endif
+    case 'L':
+      ax_log_fn = arg ? arg : "ax.log";
+      break;
     case 'l':
       if (lem_mode++)
 	{
@@ -393,7 +412,7 @@ opts(int opt, const char *arg)
       memuse_mode = 1;
       break;
     case 'p':
-      project = optarg;
+      project = arg;
       break;
     case 'r':
       gvl_sans_report = 1;

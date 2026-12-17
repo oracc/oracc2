@@ -21,6 +21,15 @@ if [ ! -s $xtflst ]; then
     rm -f $xtflst
 fi
 
+if [ -s 01bld/lists/txtindex.lst ]; then
+    mkdir -p 02pub/lem
+    mkdir -p 02pub/tra
+    echo qindex qlemx ${odo_proj} 01bld/lists/txtindex.lst
+    qlemx -p ${odo_proj} <01bld/lists/txtindex.lst
+    echo qindex qtrax ${odo_proj} 01bld/lists/txtindex.lst
+    cut -d@ -f1 01bld/lists/txtindex.lst | qtrax -p ${odo_proj}
+fi
+
 # Are these still necessary? or useful?
 wid2err <01bld/lists/have-xtf.lst >01bld/wid2err.tab
 wid2lem <01bld/lists/have-lem.lst >01bld/wid2lem.tab

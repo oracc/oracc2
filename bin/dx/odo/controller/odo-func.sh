@@ -7,13 +7,28 @@ odo_fail ()
     odo_quit
 }
 
+odo_file_lines ()
+{
+    if [ -s $2 ]; then
+	n1=`wc -l $2`
+	n2=`/bin/echo -n $n1 | cut -d' ' -f1`
+	printf "\e[31m$n2 $1 errors in $2\e[0m\n"
+    else
+	printf "No $1 errors in $2\n"
+    fi
+}
+
 odo_log ()
 {
     odo_time build completed.
     exec 1>&3
     exec 2>&4
-    clear
-    cat $odo_log
+    odo_file_lines catalogue 01log/cx.log
+    odo_file_lines ATF 01log/ax.log
+    odo_file_lines glossary 01log/gx.log
+    printf "To read the full log file type \e[31moracc log\e[0m\n"
+    #    clear
+    #    cat $odo_log    
 }
 
 odo_odo ()

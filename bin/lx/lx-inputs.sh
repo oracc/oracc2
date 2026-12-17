@@ -9,7 +9,7 @@
 #set -x
 
 . ${ORACC}/bin/odo-func.sh
-odov echo $0 $*
+odov $0 $*
 
 lxd=01bld/lists
 #rm -fr $lxd ; mkdir -p $lxd
@@ -34,7 +34,7 @@ for a in approved.lst add-approved.lst not-approved.lst \
 	 outlined.lst add-outlined.lst not-outlined.lst \
 	 rejected.lst ; do
     if [ -s 00lib/$a ]; then
-	echo $0: marshalling 00lib/$a
+	odov $0: marshalling 00lib/$a
 	lx -cusz -p $project -o $lxd/$a 00lib/$a
     fi
 done

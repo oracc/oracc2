@@ -2,6 +2,7 @@
 #include "cx.h"
 
 const char *arg_project;
+const char *cx_log_fn = NULL;
 int merge_fields = 0;
 int remap_only = 0;
 int sortinfo_only = 0;
@@ -65,13 +66,28 @@ cx_load(Cx *c, const char *cat)
 int
 main(int argc, char * const *argv)
 {
-  options(argc, argv, "bmp:rsvt:u");
+  options(argc, argv, "bL::mp:rsvt:u");
   if (!arg_project && !uniq_only)
     {
       fprintf(stderr, "cx: must give project with -p [PROJECT]. Stop.\n");
       return 1;
     }
 
+  if (cx_log_fn)
+    {
+      FILE *x = fopen(cx_log_fn, "w");
+      if (x)
+	{
+	  fclose(x);
+	  (void)freopen(cx_log_fn, "w", stderr);
+	}
+      else
+	{
+	  fprintf(stderr, "cx: unable to write log file %s\n", cx_log_fn);
+	  exit(1);
+	}
+    }
+  
   if (uniq_only)
     return cx_uniq(argv[optind]);
 
@@ -116,6 +132,9 @@ opts(int opt, const char *arg)
 {
   switch (opt)
     {
+    case 'L':
+      cx_log_fn = arg ? arg : "cx.log";      
+      break;
     case 'm':
       merge_fields = 1;
     case 'p':

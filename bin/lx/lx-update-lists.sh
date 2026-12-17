@@ -45,4 +45,5 @@ if [ -r $have_atf ]; then
     fi
 fi
 [ -r $have_lem ] && cp $have_lem $lxd/withlem
-[ -r $have_lem ] && cp $sans_lem $lxd/sanslem
+[ -r $have_lem ] && mv $sans_lem $lxd/sanslem
+rm -f $sans_lem

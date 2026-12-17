@@ -5,7 +5,7 @@
 void
 lemm_sigs(const char *fn)
 {
-  char buf[strlen(fn)], *l;
+  char buf[strlen(fn)+1], *l;
   strcpy(buf, fn);
   l = strchr(fn, '-');
   if (l)

@@ -115,6 +115,7 @@ AC_CONFIG_FILES([Makefile
 		 bin/dx/odo/controller/Makefile
 		 bin/dx/odo/commands/Makefile
 		 bin/dx/odo/tasks/Makefile
+		 bin/dx/odo/legacy/Makefile
 		 bin/gx/Makefile
 		 bin/jx/Makefile
 		 bin/lx/Makefile

@@ -37,16 +37,19 @@ fi
 odo-glo.sh
 
 # 02www/inst currently holds signlist instances but could hold others in future
-rm -fr 02www/inst
+#rm -fr 02www/inst
 
-# odo-xtf-extras.sh handles data derived from .xtf--the actual .xtf are created via atfmake.sh
+# odo-xtf-extras.sh handles data derived from .xtf; odo-atf.sh creates the xtf
 odo-xtf-extras.sh $*
 
-odo_time indexing begins ...
-qindex.sh $odo_proj
-odo_time ... indexing ends
+# odo_time indexing begins ...
+# qindex.sh $odo_proj
+# odo_time ... indexing ends
 
-o2-web-corpus.sh
 odo-signlist.sh
-o2-weblive.sh
+
+#o2-web-corpus.sh
+#o2-weblive.sh
+odo-web.sh
+
 odo-finish.sh

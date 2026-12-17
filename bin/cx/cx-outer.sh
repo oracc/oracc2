@@ -77,24 +77,24 @@ function outer {
 		if [ -s $l ]; then
 		    t=${tdir}/${ph}-${pqx}.tsv
 		    ldbh=`/bin/echo -n $l | sed 's/tsv/dbh/'`
-		    echo cx-outer looking for dbh $ldbh
+		    odov cx-outer looking for dbh $ldbh
 		    if [ -s $ldbh ]; then
 			g=${tdir}/${ph}-${pqx}.key
 			cut -d: -f2 $F | cut -d@ -f1 | sort >$g
 			head -1 $l >$t
-			odo_time cx-outer.sh 'outer()' begin tx -K$g -t $l
+			# odo_time cx-outer.sh 'outer()' begin tx -K$g -t $l
 			tx -K$g -t $l >>$t
 		    else
 			g=${tdir}/${ph}-${pqx}.grep
 			cut -d: -f2 $F | cut -d@ -f1 | sort | sed 's/^/^/' >$g
 			head -1 $l >$t
-			odo_time cx-outer.sh 'outer()' $g grep begins
+			# odo_time cx-outer.sh 'outer()' $g grep begins
 			grep -f $g $l >>$t
 		    fi
-		    odo_time cx-outer.sh 'outer()' rocox create $otsv begins
+		    # odo_time cx-outer.sh 'outer()' rocox create $otsv begins
 		    T=`head -1 $otsv | tr '\t' +`
 		    rocox -EF -T$T $t >>$otsv
-		    odo_time cx-outer.sh 'outer()' returns
+		    # odo_time cx-outer.sh 'outer()' returns
 		    # rm -f $t
 		fi
 	    fi

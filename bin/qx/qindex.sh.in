@@ -58,6 +58,10 @@ if [ "$1" != "01bld/*/articles-with-periods.xml" ]; then
 	    echo qindex xisdb ./$l.tis
 	    (cd 02pub/cbd/$l ; xisdb ./$l.tis)
 	fi
+	if [ -s 01bld/$l/letter_ids.tab ]; then
+	    cp 01bld/$l/letter_ids.tab 01bld/$l/L*.lst $d
+	fi
+done
     done
 fi
 

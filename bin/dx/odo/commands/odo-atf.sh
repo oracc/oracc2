@@ -85,14 +85,14 @@ fi
 if [ "$dry" = "yes" ]; then
     echo $0: dry run requested for:
     if [ "$oxax" = "ax" ]; then
-	echo "${ORACC}/bin/ax $chk $val $lem $g -i"
+	echo "${ORACC}/bin/ax -L01log/ax.log $chk $val $lem $g -i"
     else
 	echo "${ORACC}/bin/oxx $chk $val $lem $*"
     fi
 else
     if [ -d "00atf" ]; then
 	if [ "$oxax" = "ax" ]; then
-	    ${obin}/ax $chk $val $lem $g -i
+	    ${obin}/ax -L01log/ax.log $chk $val $lem $g -i
 	else
 	    batch=`oraccopt . atf-batch`
 	    if [ "$batch" = "yes" ]; then

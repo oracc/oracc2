@@ -196,8 +196,8 @@ main(int argc, char **argv)
   
   if (!no_output)
     {
-      char vidfile[strlen(index_dir)+strlen("tid.vid0")];
-      char tsvfile[strlen(index_dir)+strlen("tid.vid0")];
+      char vidfile[strlen(index_dir)+strlen("/tid.vid0")];
+      char tsvfile[strlen(index_dir)+strlen("/tid.tsv0")];
       sprintf(vidfile,"%s/tid.vid",index_dir);
       sprintf(tsvfile,"%s/tid.tsv",index_dir);
       vido_dump_data(vp, vidfile, tsvfile);
