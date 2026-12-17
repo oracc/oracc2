@@ -185,16 +185,19 @@ gdl_mod_wrap(Node *ynp, int sub_simplexg)
 	  gp->orig = pool_copy(o,curr_sl->p);
 	else
 	  gp->orig = gp->c10e;
-	if (gvl_lookup(c) && !gdl_orig_mode)
-	  ynp->text = (ccp)gp->c10e;
-	else
-	  ynp->text = (ccp)gp->orig;
 	if ((gp->oid = (ccp)gvl_lookup(c)))
 	  gp->sign = gp->c10e;
 	else if ((gp->oid = (ccp)gvl_lookup(o)))
 	  gp->sign = gp->orig;
 	hash_add(curr_sl->h,pool_copy(gp->orig,curr_sl->p),gp);
       }
+    else
+      gp = ynp->user;
+
+    if (gvl_lookup(c) && !gdl_orig_mode)
+      ynp->text = (ccp)(gp->c10e ? gp->c10e : gp->orig);
+    else
+      ynp->text = (ccp)gp->orig;
 
     list_free(cp, NULL);
     list_free(op, NULL);

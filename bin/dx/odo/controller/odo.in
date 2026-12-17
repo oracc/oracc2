@@ -270,6 +270,7 @@ else
 	 . @@ORACC@@/bin/oraccenv.sh
 	 obin=$bin
 	 oscripts=@@ORACC@@/lib/scripts
+	 odo_cmd=$command
 	 odo_log=$log
 	 odo_odo=odo
 	 odo_proj=$project

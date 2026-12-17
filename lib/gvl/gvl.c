@@ -516,8 +516,16 @@ gvl_simplexg(Node *ynp)
     {
       if (!(ynp->name = gvl_name_from_type[*(unsigned char*)gp->type]))
 	{
-	  fprintf(stderr, "gvl_simplexg: internal error: type %s not in gvl_name_from_type\n", gp->type);
-	  ynp->name = "g:s";
+	  if ('N' == *gp->type)
+	    {
+	      ynp->name = sll_has_sign_indicator(gp->orig) ? "g:v" : "g:s";
+	    }
+	  else
+	    {
+	      mesg_verr(ynp->mloc, "gvl_simplexg: internal error: %s not in gvl_name_from_type (orig=%s)\n",
+			gp->type, gp->orig);
+	      ynp->name = "g:s";
+	    }
 	}
     }
   

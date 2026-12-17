@@ -53,3 +53,21 @@ TODO:
 	used to write Norm; future morph/form?
 
 	Form, Base need GDL conversion and output
+
+CREATING lemm-*.sig:
+
+sigs can come from corpus in 02pub/l.tpx or from 00lib/*.glo
+
+use glosigx to create 01tmp/glo.sig
+
+use tpcsigx to create 01tmp/tpc.sig
+
+use lemsigx to create 02pub/lemm-*.sig
+
+For bootstrapping:
+
+    use glosigx to create local lemm-*.sig
+    	-- no 00lib/*.glo, no lemm-*.sig
+	-- if -r 02pub/l.tpc add stats from there
+
+    

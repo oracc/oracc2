@@ -18,15 +18,26 @@ odo_file_lines ()
     fi
 }
 
+odo_file_show ()
+{
+    [ -s $1 ] && cat $1
+}
+
 odo_log ()
 {
     odo_time build completed.
     exec 1>&3
     exec 2>&4
-    odo_file_lines catalogue 01log/cx.log
-    odo_file_lines ATF 01log/ax.log
-    odo_file_lines glossary 01log/gx.log
-    printf "To read the full log file type \e[31moracc log\e[0m\n"
+    if [ $odo_cmd = "check" ]; then
+	odo_file_show 01log/cx.log
+	odo_file_show 01log/ax.log
+	odo_file_show 01log/gx.log
+    else
+	odo_file_lines catalogue 01log/cx.log
+	odo_file_lines ATF 01log/ax.log
+	odo_file_lines glossary 01log/gx.log
+	printf "To read the full log file type \e[31moracc log\e[0m\n"
+    fi
     #    clear
     #    cat $odo_log    
 }
