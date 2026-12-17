@@ -145,15 +145,17 @@ kis_hdata(Hash *h, const char *k, Cform *f)
 
 /****/
 
-static const char *
+static char *
 kis_data_debug(Kis_data kdp)
 {
-  static char buf[64];
-  if (kdp[0])
-    sprintf(buf, "%s %sx %s%%", kdp[0], kdp[2], kdp[3]);
+  if (kdp[1])
+    {
+      char buf[strlen(kdp[0])+strlen(kdp[2])+strlen(kdp[3])+strlen(" x % 0")];
+      sprintf(buf, "%s %sx %s%%", kdp[0], kdp[2], kdp[3]);
+      return strdup(buf);
+    }
   else
-    sprintf(buf, "(null) 0x 0%%");
-  return buf;
+    return strdup("(null) 0x 0%%");
 }
 
 
@@ -353,10 +355,14 @@ kisdata_show_one(Kis_data k)
 {
   if (cbd_log_fp)
     {
-      if (k[0])
-	fprintf(cbd_log_fp, "%s %s\n", k[0], kis_data_debug(k));
+      if (k[1])
+	{
+	  char *d = kis_data_debug(k);
+	  fprintf(cbd_log_fp, "%s %s\n", k[1], d);
+	  free(d);
+	}
       else
-	fprintf(cbd_log_fp, "%s (null) 0x 0%%\n", k[0]);
+	fprintf(cbd_log_fp, "%s (null) 0x 0%%\n", k[1]);
     }
 }
 
