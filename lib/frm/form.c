@@ -226,11 +226,11 @@ form_parse(const Uchar *file, size_t line, Uchar *lp, struct form *formp, Uchar 
 	    {
 	      *lp++ = '\0';
 	      formp->lang = pool_copy(formp->lang, form_pool);
-	      formp->form = lp;
+	      unsigned char *formstart = lp;
 	      if ((lp = (Uchar*)strchr((char*)lp,'=')))
 		{
-		  formp->form = pool_copy(formp->form, form_pool);
 		  *lp++ = '\0';
+		  formp->form = pool_copy(formstart, form_pool);
 		}
 	      else
 		{
