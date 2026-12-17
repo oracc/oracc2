@@ -10,7 +10,7 @@
 
 . ${ORACC}/bin/odo-func.sh
 odov $0 $*
-odo_time lists
+odo_time lists begin ...
 
 ldir=01bld/lists
 #rm -fr $ldir ; mkdir -p $ldir
@@ -64,12 +64,9 @@ lx-update-lists.sh
 #
 #lx-outlined-list.sh
 
-#o2-lst.plx #6: lemindex_list
-if [ -r 02pub/atf-data.tab ]; then
-    grep '#lem' ${ORACC}/$project/02pub/atf-data.tab | cut -d@ -f1 >$lxd/lemindex.lst
-fi
-
 #if [ -r 01bld/lists/proxy.lst ]; then
 #    lx -qous -p `oraccopt` 01bld/lists/proxy.lst >01bld/lists/outlined.lst
 #    (cd 01bld/lists ; cp outlined.lst proxy-atf.lst ; cp outlined.lst proxy-cat.lst)
 #fi
+
+odo_time ... lists end

@@ -3,7 +3,7 @@
 odo_odo $0 $*
 
 project=$odo_proj
-
+odo_time glossaries begin ...
 grep -v '' 02pub/l.tpc >01tmp/l.sig
 rm -f 01tmp/sig-langs
 siglangx 01tmp/l.sig | sed 's/qpn-.*$/qpn/' | sort -u >01tmp/sig-langs
@@ -37,3 +37,4 @@ if [ -s 01tmp/odo-glo-langs ]; then
     gx-html.sh
     odo-glo-web.sh
 fi
+odo_time ... glossaries end

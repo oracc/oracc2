@@ -75,6 +75,7 @@ function outer {
 		    l=${ORACC}/$p/01bld/cat/union.tsv
 		fi
 		if [ -s $l ]; then
+		    t=${tdir}/${ph}-${pqx}.tsv
 		    ldbh=`/bin/echo -n $l | sed 's/tsv/dbh/'`
 		    echo cx-outer looking for dbh $ldbh
 		    if [ -s $ldbh ]; then
@@ -86,12 +87,11 @@ function outer {
 		    else
 			g=${tdir}/${ph}-${pqx}.grep
 			cut -d: -f2 $F | cut -d@ -f1 | sort | sed 's/^/^/' >$g
-			t=${tdir}/${ph}-${pqx}.tsv
 			head -1 $l >$t
 			odo_time cx-outer.sh 'outer()' $g grep begins
 			grep -f $g $l >>$t
 		    fi
-		    odo_time cx-outer.sh 'outer()' rocox $otsv begins
+		    odo_time cx-outer.sh 'outer()' rocox create $otsv begins
 		    T=`head -1 $otsv | tr '\t' +`
 		    rocox -EF -T$T $t >>$otsv
 		    odo_time cx-outer.sh 'outer()' returns

@@ -53,9 +53,9 @@ rm -fr .odo.d
 mkdir .odo.d
 for dir in bld pub tmp xml www ; do
     md=@@ORACC_BUILDS@@/$dir/$project
-    rsync -a --delete .odo.d/ $md/
-    chown $owner:$group $md
-    chmod 2775 $md
+    $odo_sudo rsync -a --delete .odo.d/ $md/
+    $odo_sudo chown $owner:$group $md
+    $odo_sudo chmod 2775 $md
 done
 
 mkdir -p 01log

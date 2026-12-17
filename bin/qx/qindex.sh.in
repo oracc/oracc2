@@ -12,7 +12,7 @@ if [ "${ORACC}" == "" ]; then
     echo qindex . @@ORACC@@/bin/oraccenv.sh
     . @@ORACC@@/bin/oraccenv.sh
 else
-    echo $0 begin indexing
+    # echo $0 begin indexing
 fi
 
 cd ${ORACC}/$project
@@ -71,4 +71,3 @@ if [ -s 02pub/csl.tok ]; then
 fi
 
 chmod -R o+r 02pub
-echo $0 end indexing

@@ -1,14 +1,26 @@
 #!/bin/sh
 . ${ORACC}/bin/odo-func.sh
 odo_odo $0 $*
-grep -v 'p$' 02pub/atfdata.tab | cut -d@ -f1 >01bld/lists/have-xtf.lst
-cut -d@ -f1 02pub/atfdata.tab >01bld/lists/xtfindex.lst
 
 [ -r 01bld/cancel ] && exit 1
 
 umask 0022
 
-# Are these still necessary?
+grep -v 'p$' 02pub/atf-data.tab | pqxpand -qr xtf >01bld/lists/have-xtf.lst
+
+#o2-lst.plx #6: lemindex_list; list of xtf results from have-lem.atf
+#which is based on ATF #lem-lines (moved from lx-lists.sh where
+#have-lem.lst is created)
+cat $lxd/have-lem.lst | pqxpand -qr xtf >$lxd/lemindex.lst
+
+#replacement for o2-xtfindex.plx
+xtflst=01bld/lists/xtfindex.lst
+cut -f1 02pub/atf-data.tab | pqxpand -qr xtf | sort -t: -k2 >$xtflst
+if [ ! -s $xtflst ]; then
+    rm -f $xtflst
+fi
+
+# Are these still necessary? or useful?
 wid2err <01bld/lists/have-xtf.lst >01bld/wid2err.tab
 wid2lem <01bld/lists/have-lem.lst >01bld/wid2lem.tab
 
@@ -23,7 +35,7 @@ elif [ -s 01bld/lists/proxy-atf.lst ]; then
     wmapper -i 01bld/lists/proxy-atf.lst -p $project
 fi
 
-bigrams -p ${odo_proj} <01bld/lists/lemindex.lst
+bgmx -p ${odo_proj} <01bld/lists/lemindex.lst
 
 #
 # TODO: reimplementation of score handling in o2-xtf.sh based on

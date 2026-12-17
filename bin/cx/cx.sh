@@ -18,7 +18,7 @@ if [ ${projtype} = "ood" ]; then
     odo_time "ood catalogue ..."
     ${bin}/cx 02pub/data.xml
 else
-    odo_time "catalogue ..."
+    odo_time "catalogue begins ..."
     ${bin}/cx-policy.sh
 
     # set up $mdir/local-[pqx].tsv

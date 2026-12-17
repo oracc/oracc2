@@ -34,15 +34,18 @@ else
     echo $0: no 00atf/*.atf to pass to atfinstall.
 fi
 
-#o2-glo.sh
 odo-glo.sh
 
 # 02www/inst currently holds signlist instances but could hold others in future
 rm -fr 02www/inst
 
-# o2-xtf.sh handles data derived from .xtf--the actual .xtf are created via atfmake.sh
-o2-xtf.sh $*
+# odo-xtf-extras.sh handles data derived from .xtf--the actual .xtf are created via atfmake.sh
+odo-xtf-extras.sh $*
+
+odo_time indexing begins ...
 qindex.sh $odo_proj
+odo_time ... indexing ends
+
 o2-web-corpus.sh
 odo-signlist.sh
 o2-weblive.sh

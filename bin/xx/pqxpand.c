@@ -4,13 +4,14 @@
 static char *line, linebuf[_MAX_LINE];
 
 const char *prefix;
+int print_qids = 0;
 int r_access = 0;
 int verbose = 0;
 
 int
 main(int argc, char**argv)
 {
-  options(argc, argv, "p:r");
+  options(argc, argv, "p:qr");
   setvbuf(stdout, NULL, _IONBF, 0);
   if (argv[optind+1])
     {
@@ -41,7 +42,10 @@ main(int argc, char**argv)
 		    {
 		      if (prefix)
 			printf("%s ", prefix);
-		      puts(fn);
+		      if (print_qids)
+			printf("%s\n", line);
+		      else
+			puts(fn);
 		    }
 		}
 	      else
@@ -49,7 +53,7 @@ main(int argc, char**argv)
 	    }
 	  else
 	    {
-	      fprintf(stderr,"expand: input line too long\n");
+	      fprintf(stderr,"pqxpand: input line too long\n");
 	      exit(1);
 	    }
 	}
@@ -68,11 +72,15 @@ opts(int arg,const char*str)
     {
     case 'p':
       prefix = strdup(str);
-      return 0;
+      break;
+    case 'q':
+      print_qids = 1;
+      break;
     case 'r':
       r_access = 1;
-      return 0;
+      break;
     default:
       return 1;
     }
+  return 0;
 }

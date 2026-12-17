@@ -32,6 +32,7 @@ static char **fnlist = NULL;
 static size_t findex = 0;
 static const char *ext = "xtf";
 static const char *inputfile = NULL;
+static const char *flistfile = NULL;
 static const char *outputbase = NULL;
 static const char *project = NULL;
 static const char *iproject = NULL;
@@ -341,7 +342,7 @@ main(int argc, char * const*argv)
   char *fn;
   int i;
 
-  options(argc,argv,"f:i:o:p:sv");
+  options(argc,argv,"f:i:l:o:p:sv");
 
   if (!project)
     {
@@ -362,6 +363,21 @@ main(int argc, char * const*argv)
       if (inputfile)
 	{
 	  list_add(files,strdup(inputfile));
+	}
+      else if (flistfile)
+	{
+	  FILE *fl;
+	  if ((fl = fopen(flistfile, "r")))
+	    {
+	      while (NULL != (fn = fgets(fnbuf,_MAX_PATH,fl)))
+		{
+		  fn[strlen(fn)-1] = '\0';
+		  list_add(files,strdup(fn));
+		}
+	      fclose(fl);
+	    }
+	  else
+	    fprintf(stderr, "bgmx: can't read file list from %s\n", flistfile);
 	}
       else
 	{
@@ -420,6 +436,9 @@ opts(int argc, const char *arg)
     case 'i':
       iproject = arg;
       break;
+    case 'l':
+      flistfile = arg;
+      break;
     case 'o':
       outputbase = arg;
       break;
@@ -446,6 +465,7 @@ help (void)
 {
   printf("  -f [file]\n    Gives the name of the XTF file to process\n");
   printf("  -i [inputs project]\n    Gives the name of the project to harvest\n");
+  printf("  -l [file]\n    Gives the name of the file list to process\n");
   printf("  -o [output base]\n    Gives the name of outputs; NO EXTENSION\n");
   printf("  -p [project]\n    Gives the name of the project to harvest for; REQUIRED\n");
   printf("  -s\n    Read XML input from <stdin> (not Pnums)\n");

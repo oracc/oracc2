@@ -1,6 +1,8 @@
 #!/bin/sh
 . ${ORACC}/bin/odo-func.sh
 odo_odo $0 $*
+
+odo_time ATF begins ...
 #set -x
 #dry=yes
 
@@ -104,3 +106,5 @@ else
 	fi
     fi
 fi
+
+odo_time ... ATF ends
