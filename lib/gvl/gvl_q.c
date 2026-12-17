@@ -128,9 +128,9 @@ gvl_q(Node *ynp)
 
       if (vq->orig && vq->c10e) /* don't hash if failed canonicalization */
 	{
-	  hash_add(curr_sl->h, vq->orig, vq);
+	  hash_add(curr_sl->h, vq->orig, vq); /* vq->orig is in curr_sl->p */
 	  if (vq->c10e && strcmp((ccp)vq->orig, (ccp)vq->c10e))
-	    hash_add(curr_sl->h, vq->c10e, vq);
+	    hash_add(curr_sl->h, vq->c10e, vq); /* vq->c10e is in curr_sl->p */
 	}
     }
   else if (!p)

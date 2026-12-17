@@ -221,7 +221,7 @@ gvl_validate(unsigned const char *g)
       gp->sign = hash_find(curr_sl->sl, (uccp)oid);
       gp->oid = (ccp)pool_copy((uccp)oid, curr_sl->p);
       gp->type = gvl_type(g);
-      hash_add(curr_sl->h,gp->orig,gp);
+      hash_add(curr_sl->h,gp->orig,gp); /* gp->orig is in curr_sl->p */
       return gp;
     }
   else
@@ -510,7 +510,7 @@ gvl_simplexg(Node *ynp)
   if (!(gp = hash_find(curr_sl->h,g)))
     {
       if ((gp = gvl_s(ynp)) && (g[1] || ('n' != g[0] && 'N' != g[0]))) /* don't hash 'n' */
-	hash_add(curr_sl->h,gp->orig,gp);
+	hash_add(curr_sl->h,gp->orig,gp); /* gp->orig is in curr_sl->p */
     }
   else if (!strcmp(ynp->name, "g:g"))
     {

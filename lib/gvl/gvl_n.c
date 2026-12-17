@@ -67,7 +67,7 @@ gvl_n(Node *ynp)
       nq->utype = N_U_GVL;
       nq->type = "n";
       nq->c10e = nq->orig = (uccp)p; /* no c10e for numbers yet */
-      hash_add(curr_sl->h, nq->orig, nq);
+      hash_add(curr_sl->h, nq->orig, nq); /* nq->orig is in curr_sl->p */
       if ((l = gvl_lookup(p)))
 	{
 	  nq->oid = (ccp)l;
