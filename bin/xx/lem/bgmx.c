@@ -44,7 +44,7 @@ static void fn_expand(void*);
 
 char curr_sig_lang[_MAX_LANG], *curr_sig;
 char last_sig_lang[_MAX_LANG], *last_sig;
-Hash *bigrams, *bigram_lang_hashes;
+Hash *hbigrams = NULL, *bigram_lang_hashes = NULL;
 struct bgm_tab { int freq; unsigned char *bgm; } *bgms;
 
 Memo *mb_ints;
@@ -175,11 +175,11 @@ shift_sig(char *tmp_sig)
   if (last_sig && !strcmp(last_sig_lang, curr_sig_lang))
     {
       Hash *last_sig_hash;
-      if (!(last_sig_hash = hash_find(bigrams,ucc(last_sig))))
+      if (!(last_sig_hash = hash_find(hbigrams,ucc(last_sig))))
 	{
 	  int *intp = new_int();
 	  last_sig_hash = hash_create(1);
-	  hash_add(bigrams,ucc(xpool_copy(last_sig)),last_sig_hash);
+	  hash_add(hbigrams,ucc(xpool_copy(last_sig)),last_sig_hash);
 	  hash_add(last_sig_hash,ucc(xpool_copy(curr_sig)),intp);
 	  if (verbose)
 	    {
@@ -212,10 +212,10 @@ shift_sig(char *tmp_sig)
     {
       set_last_sig(curr_sig);
       strcpy(last_sig_lang, curr_sig_lang);
-      if (!(bigrams = hash_find(bigram_lang_hashes, (ucp)last_sig_lang)))
+      if (!(hbigrams = hash_find(bigram_lang_hashes, (ucp)last_sig_lang)))
 	{
-	  bigrams = hash_create(1024);
-	  hash_add(bigram_lang_hashes, (ucp)xpool_copy(last_sig_lang), bigrams);
+	  hbigrams = hash_create(1024);
+	  hash_add(bigram_lang_hashes, (ucp)xpool_copy(last_sig_lang), hbigrams);
 	}
     }
 }
@@ -421,7 +421,7 @@ main(int argc, char * const*argv)
       fnlist = NULL;
     }
   pool_term(pool);
-  hash_free(bigrams,NULL);
+  hash_free(hbigrams,NULL);
   return 0;
 }
 

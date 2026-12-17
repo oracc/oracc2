@@ -5,8 +5,10 @@
 #include "selib.h"
 #include "wm.h"
 
-/* This program requires have-xtf.lst to be 
-   properly sorted */
+/**wmapx: create word maps for wmx to use with context engine
+ *
+ * This program requires have-xtf.lst to be properly sorted, i.e., sort -t: -k2
+ */
 
 char last_ref[128];
 int first_ref = 0;
@@ -117,7 +119,7 @@ start_wm(void *userUnit, const char *name, const char **atts)
 	    }
 	  else
 	    {
-	      fprintf(stderr, "wmapper: no 'U' in id %s\n", xid);
+	      fprintf(stderr, "wmapx: no 'U' in id %s\n", xid);
 	    }
 #endif
 	}
@@ -192,7 +194,7 @@ main (int argc, char **argv)
   options(argc, argv, "i:p:v");
   if (!project)
     {
-      fprintf(stderr,"wmapper: must give -p PROJECT on command line\n");
+      fprintf(stderr,"wmapx: must give -p PROJECT on command line\n");
       exit(1);
     }
 
@@ -254,7 +256,7 @@ opts(int argc, const char *arg)
   return 0;
 }
 
-const char *prog = "wmapper";
+const char *prog = "wmapx";
 int major_version = 1, minor_version = 0;
 const char *usage_string = "";
 void

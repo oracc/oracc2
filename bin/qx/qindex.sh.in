@@ -11,8 +11,6 @@ fi
 if [ "${ORACC}" == "" ]; then
     echo qindex . @@ORACC@@/bin/oraccenv.sh
     . @@ORACC@@/bin/oraccenv.sh
-else
-    # echo $0 begin indexing
 fi
 
 cd ${ORACC}/$project
@@ -48,16 +46,18 @@ if [ -s 01bld/lists/txtindex.lst ]; then
     cut -d@ -f1 01bld/lists/txtindex.lst | qtrax -p $project
 fi
 
-set 01bld/*/articles.xml
-if [ "$1" != "01bld/*/articles.xml" ]; then
+set 01bld/*/articles-with-periods.xml
+if [ "$1" != "01bld/*/articles-with-periods.xml" ]; then
     for a in $* ; do
 	d=`dirname $a`
 	l=`basename $d`
 	mkdir -p 02pub/cbd/$l
 	echo qindex qcbdx $project $a
 	qcbdx -p $project -l $l $a
-	echo qindex xisdb ./$l.tis
-	(cd 02pub/cbd/$l ; xisdb ./$l.tis)
+	if [ -s 02pub/cbd/$l.tis ]; then
+	    echo qindex xisdb ./$l.tis
+	    (cd 02pub/cbd/$l ; xisdb ./$l.tis)
+	fi
     done
 fi
 

@@ -4,8 +4,9 @@
 #include "selib.h"
 #include "wm.h"
 
-/* This program requires have-xtf.lst to be 
-   properly sorted */
+/**wmx: use the word maps created by wmapx to set begin/end for
+ * context engine
+ */
 
 const char *project = NULL;
 int verbose;
