@@ -64,7 +64,7 @@ rnv_check(const char *rnc, const char *xml)
     {
       extern char**environ;
       pid_t pid = 0;
-      char *const args[] = { rnvbin, rncfn, (char*)xml, NULL };
+      char *const args[] = { rnvbin, "-q", rncfn, (char*)xml, NULL };
       status = posix_spawnp(&pid, rnvbin, NULL, NULL, args, environ);
 
       if (status == 0)
@@ -102,6 +102,8 @@ rnv_check(const char *rnc, const char *xml)
     {
       List *argsl = list_create(LIST_SINGLE);
       list_add(argsl, rnvbin);
+      list_add(argsl, " ");
+      list_add(argsl, "-q");
       list_add(argsl, " ");
       list_add(argsl, (void*)rncfn);
       list_add(argsl, " ");
