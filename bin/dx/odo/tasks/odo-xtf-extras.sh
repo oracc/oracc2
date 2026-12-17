@@ -11,6 +11,7 @@ grep -v 'p$' 02pub/atf-data.tab | pqxpand -qr xtf >01bld/lists/have-xtf.lst
 #o2-lst.plx #6: lemindex_list; list of xtf results from have-lem.atf
 #which is based on ATF #lem-lines (moved from lx-lists.sh where
 #have-lem.lst is created)
+lxd=01bld/lists
 cat $lxd/have-lem.lst | pqxpand -qr xtf >$lxd/lemindex.lst
 
 #replacement for o2-xtfindex.plx
@@ -25,14 +26,13 @@ wid2err <01bld/lists/have-xtf.lst >01bld/wid2err.tab
 wid2lem <01bld/lists/have-lem.lst >01bld/wid2lem.tab
 
 if [ -s 01bld/lists/xtfindex.lst ]; then
-    sort -t: -k2 -o 01bld/lists/xtfindex.lst 01bld/lists/xtfindex.lst
-    wmapper -i 01bld/lists/xtfindex.lst -p $project
+    wmapx -i 01bld/lists/xtfindex.lst -p ${odo_proj}
     scolinks.sh
-    [ -s 01bld/lists/need-txh.lst ] xtf2txh -b  <01bld/lists/need-txh.lst
+    [ -s 01bld/lists/need-txh.lst ] && xtf2txh -b  <01bld/lists/need-txh.lst
     xsltproc -o 01bld/lists/has-sources.lst $ORACC/lib/scripts/lst-sources.xsl  01bld/linkbase.xml
 elif [ -s 01bld/lists/proxy-atf.lst ]; then
     sort -t: -k2 -o 01bld/lists/proxy-atf.lst 01bld/lists/proxy-atf.lst
-    wmapper -i 01bld/lists/proxy-atf.lst -p $project
+    wmapx -i 01bld/lists/proxy-atf.lst -p ${odo_proj}
 fi
 
 bgmx -p ${odo_proj} <01bld/lists/lemindex.lst
@@ -42,7 +42,7 @@ bgmx -p ${odo_proj} <01bld/lists/lemindex.lst
 # o2/bin/xx/sco tools
 #
 
-dir=$ORACC/pub/$project
+dir=$ORACC/pub/${odo_proj}
 (cd 01bld/lists ;
  if [ -r xtfindex.lst ]; then
      lx -u xtfindex.lst '+?' lemindex.lst >txtindex.lst

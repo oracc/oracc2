@@ -17,6 +17,6 @@ if [ -r 01bld/cdlicat.xmd ]; then
     mkdir -p 02pub/cat
     echo qcatx $project 01bld/cdlicat.xmd
     qcatx -p $project -s <01bld/cdlicat.xmd
-    odo_sudo chmod -R go+r 02pub/cat
+    $odo_sudo chmod -R go+r 02pub/cat
 fi
 odo_time "... catalogue ends"

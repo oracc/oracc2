@@ -49,4 +49,4 @@ odo_time ... indexing ends
 o2-web-corpus.sh
 odo-signlist.sh
 o2-weblive.sh
-o2-finish.sh
+odo-finish.sh
