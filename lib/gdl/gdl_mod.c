@@ -175,25 +175,26 @@ gdl_mod_wrap(Node *ynp, int sub_simplexg)
     c = list_concat(cp);
     o = list_concat(op);
 
-    ynp->user = gp = memo_new(curr_sl->m);
-    ynp->utype = N_U_GVL;
-    gp->type = ynp->name + 2;
-    gp->c10e = pool_copy(c,gdlpool);
-    if (strcmp((ccp)c, (ccp)o))
-      gp->orig = pool_copy(o,gdlpool);
-    else
-      gp->orig = gp->c10e;
-    if (gvl_lookup(c) && !gdl_orig_mode)
-      ynp->text = (ccp)gp->c10e;
-    else
-      ynp->text = (ccp)gp->orig;
-  
-    if ((gp->oid = (ccp)gvl_lookup(c)))
-      gp->sign = gp->c10e;
-    else if ((gp->oid = (ccp)gvl_lookup(o)))
-      gp->sign = gp->orig;
-  
-    hash_add(curr_sl->h,gp->orig,gp);
+    if (!(ynp->user = hash_find(curr_sl->h, o)))
+      {
+	ynp->user = gp = memo_new(curr_sl->m);
+	gp->utype = N_U_GVL;
+	gp->type = ynp->name + 2;
+	gp->c10e = pool_copy(c,curr_sl->p);
+	if (strcmp((ccp)c, (ccp)o))
+	  gp->orig = pool_copy(o,curr_sl->p);
+	else
+	  gp->orig = gp->c10e;
+	if (gvl_lookup(c) && !gdl_orig_mode)
+	  ynp->text = (ccp)gp->c10e;
+	else
+	  ynp->text = (ccp)gp->orig;
+	if ((gp->oid = (ccp)gvl_lookup(c)))
+	  gp->sign = gp->c10e;
+	else if ((gp->oid = (ccp)gvl_lookup(o)))
+	  gp->sign = gp->orig;
+	hash_add(curr_sl->h,pool_copy(gp->orig,curr_sl->p),gp);
+      }
 
     list_free(cp, NULL);
     list_free(op, NULL);
