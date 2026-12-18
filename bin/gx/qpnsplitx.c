@@ -16,6 +16,8 @@ typedef struct q_man
   FILE *fp;
   const char *fn;
   int ent;
+  char *letter;
+  int letter_used;
 } Q_man;
 
 Q_man qms[Q_MAX], *q_mans[26], *currqman;
@@ -83,6 +85,13 @@ ei_sH(void *userData, const char *name, const char **atts)
 	  if (q_mans[pi])
 	    {
 	      currqman = q_mans[pi];
+	      if (!currqman->letter_used)
+		{
+		  fprintf(currqman->fp,
+			  "<letter xmlns:dc=\"http://dublincore.org/documents/2003/06/02/dces/\" "
+			  "dc:title=\"%s\">", currqman->letter);
+		  currqman->letter_used = 1;
+		}
 	      ++currqman->ent;
 	      printStart(currqman->fp, name, atts);
 	    }
@@ -104,6 +113,10 @@ ei_sH(void *userData, const char *name, const char **atts)
     }
   else if (!strcmp(name, "letter"))
     {
+      char *l = strdup(findAttr(atts, "dc:title"));
+      int i;
+      for (i = 0; qms[i].fp; ++i)
+	qms[i].letter = l;
     }
   else if (!strcmp(name, "entries"))
     {
@@ -123,6 +136,16 @@ ei_eH(void *userData, const char *name)
 {
   if (!strcmp(name, "letter"))
     {
+      int i;
+      for (i = 0; qms[i].fp; ++i)
+	{
+	  if (qms[i].letter_used)
+	    {
+	      fputs("</letter>", qms[i].fp);
+	      qms[i].letter_used = 0;
+	    }
+	}
+      free(qms[0].letter);
     }
   else if (!strcmp(name, "entries"))
     {
@@ -132,7 +155,8 @@ ei_eH(void *userData, const char *name)
     }
   else
     {
-      printEnd(currqman->fp, name);
+      if (currqman)
+	printEnd(currqman->fp, name);
     }
 }
 
