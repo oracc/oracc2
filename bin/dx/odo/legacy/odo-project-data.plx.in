@@ -20,7 +20,7 @@ if ($project) {
 }
 
 # NEW PX TO REPLACE P3 LANG DATA
-system "$ENV{'ORACC_BUILDS'}/bin/pxlangs.sh";
+#system "$ENV{'ORACC_BUILDS'}/bin/pxlangs.sh";
 
 my $trans_default_lang = `oraccopt . trans-default-lang`; $trans_default_lang = 'en' unless $trans_default_lang;
 
@@ -87,10 +87,11 @@ my %longlang = (
     none=>'none',
     );
 
-my $stats_xml_frag = `project-stats.plx`;
+my $stats_xml_frag = `odo-project-stats.plx`;
 
 ### Compute glossary languages
-my @langs = `glo-lang.sh`;
+#my @langs = `glo-lang.sh`;
+my @langs = `odo-glo-lang.sh`;
 chomp @langs;
 @langs = grep(length,@langs);
 
@@ -99,7 +100,8 @@ my %top_l = ();
 my @top_l = sort keys %top_l;
 
 ### Fetch languages used in translations
-my @translangs = `xtr-langs.plx`; chomp @translangs;
+#my @translangs = `xtr-langs.plx`; chomp @translangs;
+my @translangs = `cat 01tmp/translangs`;
 push @translangs, 'none';
 
 ##

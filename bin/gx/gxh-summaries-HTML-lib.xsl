@@ -77,7 +77,7 @@
       <xsl:text>; </xsl:text>
     </xsl:otherwise>
   </xsl:choose>
-  <span class="wr"><xsl:apply-templates select="cbd:text/*"/></span>
+  <span class="wr"><xsl:apply-templates select="cbd:t/*"/></span>
 <!--
   <xsl:if test="not(following-sibling::cbd:base)">
     <xsl:text>.</xsl:text>

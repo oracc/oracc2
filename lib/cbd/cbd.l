@@ -141,7 +141,7 @@ BALM 	","
 	/* OUTER LEVEL TOKENIZER */
 
 ^[-+]		{ BEGIN ss(s_sol); return(yytext[0]); }
-^=>[^\n]*/\n    { ytdup(); return(NEWSENSE); }	
+^=>[ \t]*       { BEGIN ss(s_pos); after_s_pos=s_text; ytdup(); return(RENAME); }
 ^>>[ \t]*      	{ if (curr_sense) { cs_not(); } else { after_s_gw=s_pos; after_s_pos=0; BEGIN ss(s_cf); return(RENAME); } }
 ^>[ \t]*       	{ if (curr_sense) { cs_not(); } else { after_s_gw=s_pos; after_s_pos=0; BEGIN ss(s_cf); return(MERGE); } }
 ^@letter.*/\n   { /* ignore @letter */ }

@@ -405,7 +405,8 @@ sig_load_sigs(struct sig_context*scp, struct sigset *sp)
   static int rank = 0;
   if (xaccess((const char *)sp->file, R_OK, 0))
     {
-      fprintf(stderr,"unable to load signatures from %s\n", sp->file);
+      if (l3verbose)
+	fprintf(stderr,"unable to load signatures from %s\n", sp->file);
       return 1;
     }
   sp->lines = loadfile_lines3(sp->file, NULL,&sp->fmem);

@@ -340,11 +340,24 @@ gs_out_simple(void)
 	      FILE *fp;
 	      if ((fp = xfopen(fn, "w")))
 		{
+		  Hash *hseen = hash_create(1024);
+		  Pool *pseen = pool_init();
 		  int j;
 		  fputs("@fields sig rank freq\n", fp);
 		  for (j = 0; lsp[j]; ++j)
-		    fprintf(fp, "%s\t%d\t%d\n", lsp[j]->sig, lsp[j]->rank, lsp[j]->freq);
+		    {
+		      int len = snprintf(NULL, 0, "%s\t%d\t%d\n", lsp[j]->sig, lsp[j]->rank, lsp[j]->freq);
+		      char *buf = (char*)pool_alloc(len+1, pseen);
+		      snprintf(buf, len+1, "%s\t%d\t%d\n", lsp[j]->sig, lsp[j]->rank, lsp[j]->freq);
+		      if (!hash_find(hseen, (uccp)buf))
+			{
+			  hash_add(hseen, pool_copy((uccp)buf, pseen), "");
+			  fputs(buf, fp);
+			}
+		    }
 		  xfclose(fn, fp);
+		  hash_free(hseen, NULL);
+		  pool_term(pseen);
 		}
 	      else
 		fprintf(stderr, "glosigx: skipping output to %s\n", fn);
@@ -399,7 +412,7 @@ main(int argc, char * const *argv)
 	{
 	  fputs("02pub/lemm-*.sig =", stderr);
 	  for (i = 0; lems[i]; ++i)
-	    printf(" %s", lems[i]);
+	    fprintf(stderr, " %s", lems[i]);
 	  fputc('\n', stderr);
 	}
     }

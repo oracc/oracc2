@@ -359,9 +359,13 @@ cbd_bld_edit(struct entry *e, char ctxt, char type)
     {
     case '+':
       ed->type = (ctxt == 'e' ? ADD_E : ADD_S);
+      if ('s' == ctxt)
+	ed->sp = curr_sense;
       break;
     case '-':
       ed->type = (ctxt == 'e' ? DEL_E : DEL_S);
+      if ('s' == ctxt)
+	ed->sp = curr_sense;
       break;
     case '>':
       ed->type = (ctxt == 'e' ? REN_E : REN_S);
@@ -388,7 +392,10 @@ struct sense *
 cbd_bld_edit_sense(struct entry *e, char type)
 {
   cbd_bld_edit(e, 's', type);
-  return ((struct sense *)(list_last(e->senses)))->ed->sp = memo_new(e->owner->sensesmem);
+  if ('-' == type || '+' == type) /* curr_sense already set up for these */
+    return NULL;
+  else
+    return ((struct sense *)(list_last(e->senses)))->ed->sp = memo_new(e->owner->sensesmem);
 }
 
 void

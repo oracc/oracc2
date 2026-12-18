@@ -436,8 +436,8 @@ senseline_tr:	atsensel slang pos mng
 	;
 
 atsense:      	ssense
-        |	'+' ssense	{ cbd_bld_edit_sense(curr_entry, '+'); }
-	|	'-' ssense	{ cbd_bld_edit_sense(curr_entry, '-'); }
+	|	'+' ssense	{ (void)cbd_bld_edit_sense(curr_entry, '+'); }
+	|	'-' ssense	{ (void)cbd_bld_edit_sense(curr_entry, '-'); }
 
 atsensel:      	SENSEL 		{ curr_sense = cbd_bld_sensel(@1, curr_entry); }
 		;

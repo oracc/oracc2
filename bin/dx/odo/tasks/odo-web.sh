@@ -7,7 +7,7 @@ odo_time web installation begins ...
 webdir=01bld/www  ; rm -fr $webdir ; mkdir -p $webdir
 
 #p3-translangs.sh >01tmp/translangs
-cut -f3 atf-data.tab | tr '\n' ' ' | sort -u >01tmp/translangs
+cut -f3 02pub/atf-data.tab | tr ' ' '\n' | sort -u | grep ^. >01tmp/translangs
 
 otl=`oraccopt . outline-special-list-name`
 
@@ -38,8 +38,8 @@ fi
 # This should be reimplemented with CSS variables
 odo-colours.plx $webdir
 
+odo-project.sh
+
 odo-weblive.plx | /bin/sh -s
-
-
 
 odo_time ... web installation ends
