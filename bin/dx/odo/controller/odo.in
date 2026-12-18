@@ -265,6 +265,7 @@ else
     fi
     if [ -d $projdir ]; then
 	(cd $projdir
+	 rm -f 01log/[acg]x.log
 	 /bin/echo -n $log >.odolog
 	 set -a
 	 . @@ORACC@@/bin/oraccenv.sh

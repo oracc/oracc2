@@ -343,10 +343,10 @@ gvl_q_c10e(Node *np, gvl_g *vp, gvl_g *qp, gvl_g *vq)
 	{
 	  unsigned const char *tmp2 = gvl_lookup(sll_tmp_key((uccp)qp->oid, "values"));
 	  if (tmp2)
-	    vq->mess = gvl_vmess("[vq]: %s::%s unknown.\n\tKnown for %s: %s%s%s",
+	    vq->mess = gvl_vmess("[vq1]: %s::%s unknown.\n\tKnown for %s: %s%s%s",
 				 vp->orig, qp->sign, qp->sign, tmp2, QFWS, QFIX);
 	  else
-	    vq->mess = gvl_vmess("[vq]: %s::%s unknown. No known values for %s%s%s",
+	    vq->mess = gvl_vmess("[vq2]: %s::%s unknown. No known values for %s%s%s",
 				 vp->orig, qp->sign, qp->sign, QFWS, QFIX);
 	}
       else
@@ -370,7 +370,7 @@ gvl_q_c10e(Node *np, gvl_g *vp, gvl_g *qp, gvl_g *vq)
 	    {
 	      char *tmp3 = (char*)sll_snames_of(tmp2);
 	      undot(tmp3);
-	      vq->mess = gvl_vmess("[vq]: q %s unknown:\n\tKnown for %s: %s%s%s",
+	      vq->mess = gvl_vmess("[vq3]: q %s unknown:\n\tKnown for %s: %s%s%s",
 				   qp->orig, vp->orig, tmp3, QFWS, QFIX);
 	      free(tmp3);
 	    }
@@ -574,7 +574,7 @@ gvl_q_c10e(Node *np, gvl_g *vp, gvl_g *qp, gvl_g *vq)
 				  char *tmp4 = (char*)sll_snames_of(q_for_v);
 				  undot(tmp4);
 				  const char *tmp5 = (ccp)gvl_lookup(sll_tmp_key((uccp)qp->oid, "values"));
-				  vq->mess = gvl_vmess("[vq] %s(%s): unknown\n\tKnown for %s: %s%s%s%s%s",
+				  vq->mess = gvl_vmess("[vq4] %s(%s): unknown\n\tKnown for %s: %s%s%s%s%s",
 						       vp->orig, qp->orig, vp->orig, tmp4, QFWS, QFIX,
 						       tmp5 ? "\n\tValues " : "", tmp5 ? tmp5 : "");
 				  free(tmp4);
@@ -601,13 +601,13 @@ gvl_q_c10e(Node *np, gvl_g *vp, gvl_g *qp, gvl_g *vq)
 #if 0
 			  if ('*' != *vp->orig)
 #endif
-			    vq->mess = gvl_vmess("[vq] %s(%s): bad punctuation [add @form %s to @sign %s ?]",
+			    vq->mess = gvl_vmess("[vq5] %s(%s): bad punctuation [add @form %s to @sign %s ?]",
 						 vp->orig, qp->orig, qp->sign, vp->sign);
 			}
 		      else if ('n' == *vp->type)
 			{
 			  if (!gdl_corrq && ('n' != *vp->orig && 'N' != *vp->orig))
-			    vq->mess = gvl_vmess("[vq] %s(%s): mismatched number qualifier",
+			    vq->mess = gvl_vmess("[vq6] %s(%s): mismatched number qualifier",
 						 vp->orig, qp->orig);
 			}
 		      else if ('c' == *vp->type)

@@ -60,7 +60,7 @@ extern unsigned char *check_bom(unsigned char *s);
 extern unsigned char **setup_lines(unsigned char *ftext);
 extern unsigned char *slurp(const char *caller, const char *fname, ssize_t *fsize);
 extern List*cof_sigs(Cform *f2p, Pool *p);
-extern void psu_sigs(Entry *ep);
+extern int psu_sigs(Entry *ep);
 extern void lemm_sigs(const char *fn);
 extern void pref_init(void);
 extern void gx_summaries(Cbd *c);

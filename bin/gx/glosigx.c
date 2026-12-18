@@ -17,6 +17,7 @@
 extern struct map *qpnnames(register const char *str, register size_t len);
 
 FILE *f_xml;
+int future_mode;
 int glo_mode = 0, lang_list = 0, quiet = 0;
 int parser_status = 0;
 int psu_output_only = 0;
@@ -26,9 +27,10 @@ int out_stdout;
 int rnvtrace, status;
 Hash *hqlngs = NULL;
 Mloc *xo_loc;
+static int eds;
 struct cbd* curr_cbd;
 struct entry*curr_entry;
-const char *file, *efile, *errmsg_fn;
+const char *file, *efile, *errmsg_fn, *dotforms_file;
 extern void common_init(void);
 
 int
@@ -70,7 +72,7 @@ lem_files(void)
  *
  * (Bases that do not occur as @forms have already been added to the entry's forms.)
  */
-static void
+static int
 cbd_entry_sigs(Entry *ep)
 {
   Cform f;
@@ -78,15 +80,36 @@ cbd_entry_sigs(Entry *ep)
 
   f.f.project = ep->owner->project;
   f.f.lang = ep->owner->lang;
-  f.f.cf = ep->cgp->cf;
-  f.f.gw = ep->cgp->gw;
-  f.f.pos = ep->cgp->pos;
+  if (future_mode && ep->ed && ep->ed->target)
+    {
+      f.f.cf = ep->ed->target->cf;
+      f.f.gw = ep->ed->target->gw;
+      f.f.pos = ep->ed->target->pos;
+    }
+  else
+    {
+      if (ep->ed && REN_E == ep->ed->type)
+	++eds;
+      f.f.cf = ep->cgp->cf;
+      f.f.gw = ep->cgp->gw;
+      f.f.pos = ep->cgp->pos;
+    }
 
   Sense *sp;
   for (sp = list_first(ep->senses); sp; sp = list_next(ep->senses))
     {
-      f.f.sense = sp->mng;
-      f.f.epos = sp->pos;
+      if (future_mode && sp->ed)
+	{
+	  f.f.sense = sp->ed->sp->mng;
+	  f.f.epos = sp->ed->sp->pos;
+	}
+      else
+	{
+	  if (sp->ed)
+	    ++eds;
+	  f.f.sense = sp->mng;
+	  f.f.epos = sp->pos;
+	}
 
       Cform *fp;
       for (fp = list_first(ep->forms); fp; fp = list_next(ep->forms))
@@ -143,6 +166,7 @@ cbd_entry_sigs(Entry *ep)
 	    }
 	}
     }
+  return eds;
 }
 
 static void
@@ -150,10 +174,27 @@ cbd_sigs(Cbd *c)
 {
   Entry *ep;
   for (ep = list_first(c->entries); ep; ep = list_next(c->entries))
-    if (ep->parts)
-      psu_sigs(ep);
-    else if (!psu_output_only)
-      cbd_entry_sigs(ep);
+    {
+      if (ep->parts)
+	{
+	  if (psu_sigs(ep))
+	    {
+	      future_mode = 1;
+	      (void)psu_sigs(ep);
+	      future_mode = 0;
+	    }
+	}
+      else if (!psu_output_only)
+	{
+	  eds = 0;
+	  if (cbd_entry_sigs(ep))
+	    {
+	      future_mode = 1;
+	      cbd_entry_sigs(ep);
+	      future_mode = 0;
+	    }
+	}
+    }
 }
 
 static void
@@ -323,7 +364,7 @@ main(int argc, char * const *argv)
 
   common_init();
 
-  options(argc,argv,"glpqs");
+  options(argc,argv,"f:glpqs");
 
   if (argv[optind])
     glos = (char**)argv+optind;
@@ -398,6 +439,11 @@ main(int argc, char * const *argv)
       mesg_init();
       Cbd *c = cbd_bld_cbd();
       curr_cbd = c;
+
+      if (dotforms_file)
+	if (cbd_df_load(dotforms_file))
+	  exit(1);
+
       file = efile = curr_cbd->file = glos[i];
       phase = "syn";
       FILE *glofp = xfopen(file, "r");
@@ -444,6 +490,9 @@ int opts(int och, const char *oarg)
 {
   switch (och)
     {
+    case 'f':
+      dotforms_file = oarg;      
+      break;
     case 'g':
       glo_mode = 1;
       break;

@@ -907,7 +907,7 @@ void
 cbd_end_sense(void)
 {
   char buf[strlen((ccp)curr_sense->owner->cgp->tight)
-	   +strlen((ccp)curr_sense->mng)+strlen((ccp)curr_sense->pos)+strlen("//0")];
+	   +strlen((ccp)curr_sense->mng)+strlen((ccp)curr_sense->pos)+strlen("//'0")];
   strcpy(buf, (ccp)curr_sense->owner->cgp->tight);
   char *brack = strchr(buf, ']');
   sprintf(brack, "//%s]%s'%s", curr_sense->mng, curr_sense->owner->cgp->pos, curr_sense->pos);
