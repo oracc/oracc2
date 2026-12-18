@@ -1,8 +1,8 @@
 include ../../oracc-am-rules.txt
 
-bin_PROGRAMS=siglangx sigx sigglox glosigx gx
+bin_PROGRAMS=siglangx sigx sigglox glosigx gx qpnsplitx
 
-bin_SCRIPTS=sigglo.sh gxcmp.sh gx-html.sh
+bin_SCRIPTS=sigglo.sh gxcmp.sh gx-html.sh qpnsplit.sh
 
 scriptdata_DATA=\
 	gx-letter-lists.xsl	gx-toc-banner.xsl	gxh-split-html.xsl \
@@ -33,3 +33,7 @@ glosigx_SOURCES=common.c glosigx.c cof_sigs.c psu_sigs.c lemm_sig.c \
 	qpnnames.c prefbase.c
 glosigx_LDADD = $(xLDADD)
 glosigx_DEPENDENCIES = $(glosigx_LDADD)
+
+qpnsplitx_SOURCES=qpnsplitx.c
+qpnsplitx_LDADD = $(xLDADD)
+qpnsplitx_DEPENDENCIES = $(qpnsplitx_LDADD)
