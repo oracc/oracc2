@@ -1,14 +1,24 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <unistd.h>
 #include "runexpat.h"
+
+#define Q_MAX 15
 
 extern int options(int, char**,const char*);
 extern int optind;
 int verbose = 0;
 int bad_POS[26];
-FILE *qpnfps[26], *currqfp;
-List *fp_list = NULL;
+
+typedef struct q_man
+{
+  FILE *fp;
+  const char *fn;
+  int ent;
+} Q_man;
+
+Q_man qms[Q_MAX], *q_mans[26], *currqman;
 
 /* This printText implements the same escaping as used by oracc2's
    xmlify library routine */
@@ -38,32 +48,26 @@ printText(const char *s, FILE *frag_fp)
 void
 printStart(FILE *fp, const char *name, const char **atts)
 {
-  if (fp)
+  const char **ap = atts;
+  printText((const char*)charData_retrieve(), fp);
+  fprintf(fp, "<%s", name);
+  if (atts)
     {
-      const char **ap = atts;
-      printText((const char*)charData_retrieve(), fp);
-      fprintf(fp, "<%s", name);
-      if (atts)
+      for (ap = atts; ap[0]; )
 	{
-	  for (ap = atts; ap[0]; )
-	    {
-	      fprintf(fp, " %s=\"",*ap++);
-	      printText(*ap++, fp);
-	      fputc('"', fp);
-	    }
+	  fprintf(fp, " %s=\"",*ap++);
+	  printText(*ap++, fp);
+	  fputc('"', fp);
 	}
-      fputc('>', fp);
     }
+  fputc('>', fp);
 }
 
 void
 printEnd(FILE *fp, const char *name)
 {
-  if (fp)
-    {
-      printText((const char *)charData_retrieve(), fp);
-      fprintf(fp, "</%s>", name);
-    }
+  printText((const char *)charData_retrieve(), fp);
+  fprintf(fp, "</%s>", name);
 }
 
 void
@@ -75,23 +79,27 @@ ei_sH(void *userData, const char *name, const char **atts)
       const char *p = strchr(n, ']');
       if (p[2] && p[1] >= 'A' && p[1] <= 'Z')
 	{
-	  if (qpnfps[p[1]-'A'])
-	    currqfp = qpnfps[p[1]-'A'];
+	  int pi = p[1]-'A';
+	  if (q_mans[pi])
+	    {
+	      currqman = q_mans[pi];
+	      ++currqman->ent;
+	      printStart(currqman->fp, name, atts);
+	    }
 	  else
 	    {
-	      currqfp = NULL;
-	      if (!bad_POS[(int)p[1]-'A'])
+	      if (!bad_POS[pi])
 		{
-		  fprintf(stderr, "qpnsplitx: no file output for POS %s\n", p);
-		  bad_POS[(int)p[1]] = 1;
+		  fprintf(stderr, "qpnsplitx: no file output for POS %s\n", p+1);
+		  bad_POS[pi] = 1;
 		}
+	      currqman = NULL;
 	    }
-	  printStart(currqfp, name, atts);
 	}
       else
 	{
-	  currqfp = NULL;
 	  fprintf(stderr, "qpnsplitx: unexpected POS %s in qpn glossary\n", p);	  
+	  currqman = NULL;
 	}
     }
   else if (!strcmp(name, "letter"))
@@ -99,13 +107,14 @@ ei_sH(void *userData, const char *name, const char **atts)
     }
   else if (!strcmp(name, "entries"))
     {
-      FILE *fp;
-      for (fp = list_first(fp_list); fp; fp = list_next(fp_list))
-	printStart(fp, name, atts);
+      int i;
+      for (i = 0; qms[i].fp; ++i)
+	printStart(qms[i].fp, name, atts);
     }
   else
     {
-      printStart(currqfp, name, atts);
+      if (currqman)
+	printStart(currqman->fp, name, atts);
     }
 }
 
@@ -117,13 +126,13 @@ ei_eH(void *userData, const char *name)
     }
   else if (!strcmp(name, "entries"))
     {
-      FILE *fp;
-      for (fp = list_first(fp_list); fp; fp = list_next(fp_list))
-	printEnd(fp, name);
+      int i;
+      for (i = 0; qms[i].fp; ++i)
+	printEnd(qms[i].fp, name);
     }
   else
     {
-      printEnd(currqfp, name);
+      printEnd(currqman->fp, name);
     }
 }
 
@@ -134,20 +143,36 @@ expat_identity(const char *fname, const char *xml_id, FILE *outfp)
   fnlist[0] = fname;
   fnlist[1] = NULL;
   runexpatNSuD(i_list, fnlist, ei_sH, ei_eH, NULL, outfp);
+  int i;
+  for (i = 0; qms[i].fp; ++i)
+    {
+      fclose(qms[i].fp);
+      if (!qms[i].ent)
+	unlink(qms[i].fn);
+    }
 }
 
 void
 qpnfp_setup(const char *n, const char *N)
 {
+  static int qpnindex = 0;
+  if (qpnindex == Q_MAX)
+    {
+      fprintf(stderr, "qpnsplitx: too many QPN split files\n");
+      exit(1);
+    }
   char buf[strlen(n)+strlen("01bld//articles-with-periods.xml0")];
   sprintf(buf, "01bld/%s/%s", n, "articles-with-periods.xml");
   FILE *fp = fopen(buf, "w");
   if (fp)
     {
-      list_add(fp_list, fp);
+      Q_man *qp = &qms[qpnindex++];
+      qp->fp = fp;
+      qp->fn = strdup(buf);
+      qp->ent = 0;
       int i = 0;
       while (N[i])
-	qpnfps[N[i++]-'A'] = fp;
+	q_mans[N[i++]-'A'] = qp;
     }
   else
     {
@@ -160,7 +185,6 @@ int
 main(int argc, char **argv)
 {
   options(argc, argv, "");
-  fp_list = list_create(LIST_SINGLE);
   qpnfp_setup("qpn-x-celest", "C");
   qpnfp_setup("qpn-x-divine", "D");
   qpnfp_setup("qpn-x-ethnic", "E");
@@ -170,6 +194,7 @@ main(int argc, char **argv)
   qpnfp_setup("qpn-x-people", "PR");
   qpnfp_setup("qpn-x-places", "AFGS");
   qpnfp_setup("qpn-x-temple", "T");
+  qpnfp_setup("qpn-x-waters", "W");
   qpnfp_setup("qpn-x-ynames", "Y");
   qpnfp_setup("qpn-x-znames", "Z");
   runexpat_omit_rp_wrap();
