@@ -9,7 +9,7 @@ include "stream.rnc"
 start =
   element articles {
     attribute n { xsd:NCName },
-    attribute project { xsd:NCName },
+    attribute project { text },
     attribute dc:title { text },
     attribute xml:lang { xsd:NCName },
     element letter {

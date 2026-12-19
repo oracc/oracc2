@@ -25,6 +25,7 @@ int parse_return = 0;
 extern FILE *bases_fp;
 static const char *bases_file;
 static const char *dotforms_file = NULL;
+const char *output_dir = NULL;
 static const char *project = NULL;
 static const char *prog = "gx";
 static const char *usage_string = "[OPTIONS] [-I input-type] [-O output-type] -i <FILE|-> -o <FILE|->";
@@ -424,7 +425,7 @@ main(int argc, char **argv)
   extern int gdl_flex_debug, gdldebug;
   program_values(prog, major_version, minor_version, usage_string, NULL);
   status = 0;
-  options(argc,argv,"A:I:O:b:E:e:f:G:gi:o:CchjJKk::l::L::m:P:p:RrsStTwxXv");
+  options(argc,argv,"A:I:O:b:D:dE:e:f:G:gi:o:CchjJKk::l::L::m:P:p:RrsStTwxXv");
 
   if (gx_log_fn)
     {
@@ -567,6 +568,9 @@ int opts(int och, const char *oarg)
     case 'c':
       check = 1;
       xml_output = jsn_output = 0;
+      break;
+    case 'D':
+      output_dir = oarg;
       break;
     case 'd':
       cbddebug = 1; /* = tg2debug */

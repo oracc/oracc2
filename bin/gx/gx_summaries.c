@@ -18,11 +18,26 @@ static void o_jox_sum_bases(Field **f);
 void
 gx_summaries(Cbd *c)
 {
-  FILE *sfp = fopen("summaries.xml", "w");
-  jox_xml_output(sfp);
-  joxer_init(&cbd_summaries_data, "cbd-summaries", 1, sfp, NULL);
-  o_jox_summaries(curr_cbd);
-  joxer_term(sfp,NULL);
+  extern const char *output_dir;
+  char buf[(output_dir ? strlen(output_dir) : 0)+strlen("/summaries.xml0")];
+  if (output_dir)
+    {
+      strcpy(buf, output_dir);
+      strcat(buf, "/");
+    }
+  else
+    *buf = '\0';
+  strcat(buf, "summaries.xml");
+  FILE *sfp = fopen(buf, "w");
+  if (sfp)
+    {
+      jox_xml_output(sfp);
+      joxer_init(&cbd_summaries_data, "cbd_summaries", 1, sfp, NULL);
+      o_jox_summaries(curr_cbd);
+      joxer_term(sfp,NULL);
+    }
+  else
+    fprintf(stderr, "gx_summaries: unable to write to %s\n", buf);
 }
 
 static void
@@ -61,7 +76,7 @@ o_sum_periods(Field **f)
   char *pp[nfields+1];
   for (i = 0; f[i]; ++i)
     {
-      pp[i] = strchr(strrchr(f[i]->k[1], (char)1), '/')+1;
+      pp[i] = strchr(strrchr(f[i]->k[0], (char)1), '/')+1;
       len += strlen(pp[i]);
     }
   pp[i] = NULL;

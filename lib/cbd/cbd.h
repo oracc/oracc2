@@ -281,7 +281,7 @@ typedef struct sense {
   unsigned const char *mng;
   const char *sid;
   struct tag *disc;
-  void *hshary[10];
+  void *hshary[EFLD_TOP];
   int rank;
   struct entry *owner;
   struct edit *ed;

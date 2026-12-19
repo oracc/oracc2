@@ -8,7 +8,6 @@ odo_glo_awp ()
     oga=01bld/$lang/articles-with-periods.xml
     xsltproc $oscripts/gx-letter-lists.xsl $oga >01bld/$lang/letter_ids.tab
     xsltproc $oscripts/gx-toc-banner.xsl $oga >01bld/$lang/toc-banner.xml
-    xsltproc $oscripts/gx-summaries.xsl $oga >01bld/$lang/summaries.xml
     cbdd=02pub/cbd/$lang
     mkdir -p $cbdd
     echo qcbdx -p $project -l $lang $oga
@@ -43,7 +42,7 @@ if [ -s 01tmp/odo-glo-langs ]; then
 	    g=""
 	fi
 	echo gx -K $g -k -o $awp 01bld/$a/$a.sgl
-	gx -L01log/gx.log $g -K -k -o - 01bld/$a/$a.sgl >$awp
+	gx -L01log/gx.log $g -K -k -o $awp -S -D01bld/$a 01bld/$a/$a.sgl
 	if [ -s $awp ]; then
 #	    xsltproc -o $awp $oscripts/gx-letters.xsl $awp
 	    odo_glo_awp $a
@@ -52,6 +51,7 @@ if [ -s 01tmp/odo-glo-langs ]; then
     qpnsplit.sh
     for a in `(cd 01bld ; ls -d qpn-*)`; do
 	odo_glo_awp $a
+	xsltproc $oscripts/gx-summaries.xsl $awp >01bld/$a/summaries.xml
     done
     gx-html.sh
     odo-glo-web.sh
