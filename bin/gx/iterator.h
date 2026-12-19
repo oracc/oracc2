@@ -11,7 +11,8 @@ enum ifnc {
   if_norms ,
   if_parts , if_phon ,
   if_root ,
-  if_senses , if_stems , 
+  if_senses , if_stems ,
+  if_letter , if_end_letter ,
   if_top
 };
 

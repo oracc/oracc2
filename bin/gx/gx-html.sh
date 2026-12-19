@@ -1,6 +1,6 @@
 #!/bin/sh
 . ${ORACC}/bin/odo-func.sh
-odo_time $0 $*
+odo_time HTML glossaries ...
 
 set +x
 webcbd=01bld/www/cbd

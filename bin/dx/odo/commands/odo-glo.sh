@@ -2,6 +2,20 @@
 . ${ORACC}/bin/odo-func.sh
 odo_odo $0 $*
 
+odo_glo_awp ()
+{
+    lang=$1
+    oga=01bld/$lang/articles-with-periods.xml
+    xsltproc $oscripts/gx-letter-lists.xsl $oga >01bld/$lang/letter_ids.tab
+    xsltproc $oscripts/gx-toc-banner.xsl $oga >01bld/$lang/toc-banner.xml
+    xsltproc $oscripts/gx-summaries.xsl $oga >01bld/$lang/summaries.xml
+    cbdd=02pub/cbd/$lang
+    mkdir -p $cbdd
+    echo qcbdx -p $project -l $lang $oga
+    qcbdx -p $project -l $lang $oga
+    cp 01bld/$lang/letter_ids.tab 01bld/$lang/L*.lst $cbdd
+}
+
 project=$odo_proj
 odo_time glossaries begin ...
 grep -v '' 02pub/l.tpc >01tmp/l.sig
@@ -31,16 +45,13 @@ if [ -s 01tmp/odo-glo-langs ]; then
 	echo gx -K $g -k -o $awp 01bld/$a/$a.sgl
 	gx -L01log/gx.log $g -K -k -o - 01bld/$a/$a.sgl >$awp
 	if [ -s $awp ]; then
-	    xsltproc -o $awp $oscripts/gx-letters.xsl $awp
-	    xsltproc $oscripts/gx-letter-lists.xsl $awp >01bld/$a/letter_ids.tab
-	    xsltproc $oscripts/gx-toc-banner.xsl $awp >01bld/$a/toc-banner.xml
-	    xsltproc $oscripts/gx-summaries.xsl $awp >01bld/$a/summaries.xml
-	    cbdd=02pub/cbd/$a
-	    mkdir -p $cbdd
-	    echo qcbdx -p $project -l $a $awp
-	    qcbdx -p $project -l $a $awp
-	    cp 01bld/$a/letter_ids.tab 01bld/$a/L*.lst $cbdd
+#	    xsltproc -o $awp $oscripts/gx-letters.xsl $awp
+	    odo_glo_awp $a
 	fi
+    done
+    qpnsplit.sh
+    for a in `(cd 01bld ; ls -d qpn-*)`; do
+	odo_glo_awp $a
     done
     gx-html.sh
     odo-glo-web.sh

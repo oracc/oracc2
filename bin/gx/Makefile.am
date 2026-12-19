@@ -6,7 +6,7 @@ bin_SCRIPTS=sigglo.sh gxcmp.sh gx-html.sh qpnsplit.sh
 
 scriptdata_DATA=\
 	gx-letter-lists.xsl	gx-toc-banner.xsl	gxh-split-html.xsl \
-	gx-letters.xsl		gxh-articles-HTML.xsl	gxh-summaries-HTML-lib.xsl \
+	gxh-articles-HTML.xsl	gxh-summaries-HTML-lib.xsl \
 	gx-summaries.xsl	gxh-overview-HTML.xsl	gxh-summaries-HTML.xsl \
 	gxh-cbd-OBF-HTML.xsl	gxh-toc-cbd.xsl 	gxh-chunk-html.xsl \
 	gxh-forms-HTML.xsl	gxh-norms-HTML.xsl	gxh-morphs-HTML.xsl \

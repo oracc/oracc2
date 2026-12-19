@@ -33,6 +33,8 @@ static struct ifnc_map imap[] = {
   { if_root , (iterator_fnc)o_glo_root },
   { if_senses , (iterator_fnc)o_glo_senses },
   { if_stems , (iterator_fnc)o_glo_stems },
+  { if_letter , NULL },
+  { if_end_letter , NULL },
   { if_top , NULL },
 };
 

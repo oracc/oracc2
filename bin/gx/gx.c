@@ -393,7 +393,7 @@ gx_output(void)
     gx_summaries(curr_cbd);
 }
 
-/* To use this simply run 'grep -n 00src/sux.glo >entry_lines.txt' and
+/* To use this simply run 'grep -n @entry 00src/sux.glo >entry_lines.txt' and
    then gx -E entry_lines.txt */
 static void
 set_entry_lines(void)

@@ -2,7 +2,7 @@
 
 static void o_jox_aliases(struct entry *e);
 static void o_jox_allow(struct entry *e);
-static void o_jox_bases(void *e);
+/*static void o_jox_bases(void *e);*/
 static void o_jox_cbd(struct cbd *c);
 static void o_jox_dcfs(struct entry *c);
 static void o_jox_end_cbd(struct cbd *c);
@@ -15,6 +15,8 @@ static void o_jox_phon(struct entry *e);
 static void o_jox_root(struct entry *e);
 static void o_jox_senses(struct entry *e);
 static void o_jox_stems(struct entry *e);
+static void o_jox_letter(struct letter *lp);
+static void o_jox_end_letter(struct letter *lp);
 
 static struct ifnc_map imap[] = {
   { if_alias , (iterator_fnc)o_jox_aliases },
@@ -33,6 +35,8 @@ static struct ifnc_map imap[] = {
   { if_root , (iterator_fnc)o_jox_root },
   { if_senses , (iterator_fnc)o_jox_senses },
   { if_stems , (iterator_fnc)o_jox_stems },
+  { if_letter , (iterator_fnc)o_jox_letter },
+  { if_end_letter , (iterator_fnc)o_jox_end_letter },
   { if_top , NULL },
 };
 

@@ -37,11 +37,28 @@ iterator_fncs(iterator_fnc *fncs)
 }
 
 void
-iterate_entries(struct entry *e)
+iterate_entry(struct entry *e)
 {
   curr_fncs[if_entry](e);
   iterate_entry_body(e);
   curr_fncs[if_end_entry](e);
+}
+
+static void
+iterate_letter(Letter *lp)
+{
+  if (lp->entries)
+    {
+      extern locator *xo_loc;
+      xo_loc = &lp->entries[0]->l;
+      if (curr_fncs[if_letter])
+	curr_fncs[if_letter](lp);
+      int i;
+      for (i = 0; lp->entries[i]; ++i)
+	iterate_entry(lp->entries[i]);
+      if (curr_fncs[if_end_letter])
+	curr_fncs[if_end_letter](lp);
+    }
 }
 
 void
@@ -49,6 +66,12 @@ iterator(struct cbd *c, iterator_fnc *fncs)
 {
   iterator_fncs(fncs);
   curr_fncs[if_cbd](c);
-  list_exec(c->entries, (list_exec_func*)iterate_entries);
+#if 1
+  int l;
+  for (l = 0; l < c->nletters; ++l)
+    iterate_letter(&c->letters[l]);
+#else
+    list_exec(c->entries, (list_exec_func*)iterate_entries);
+#endif
   curr_fncs[if_end_cbd](c);
 }

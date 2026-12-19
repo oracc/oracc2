@@ -15,7 +15,7 @@ locator *xo_loc;
 extern void iterator(struct cbd *c, iterator_fnc fncs[]);
 extern void iterator_fncs(iterator_fnc *fncs);
 extern void iterate_entry_body(Entry *e);
-static void o_jox_proplist(const char *p);
+/*static void o_jox_proplist(const char *p);*/
 static void o_jox_field(void *e, Efield ef, Field **f, const char *tag);
 static void o_jox_periods(Entry *e);
 static void o_jox_sigs(Hash *h);
@@ -29,9 +29,11 @@ static void o_jox_end_entry(struct entry *e);
 
 #define CBD2NS "http://oracc.org/ns/cbd/2.0"
 
+#if 0
 static const char *cbd2ns = CBD2NS;
 static Hash *cbd_qnames = NULL;
 static Hash *cbd_qanames = NULL;
+#endif
 
 void
 o_jox(struct cbd*cbd)
@@ -188,6 +190,19 @@ o_jox_end_entry(struct entry *e)
 {
   o_jox_periods(e);
   joxer_ee(xo_loc,"entry");
+}
+
+static void
+o_jox_letter(struct letter *lp)
+{
+  const char *r[3] = { "dc:title", (ccp)lp->l, NULL };
+  joxer_ea(xo_loc,"letter",rnvval_aa_ccpp(r));
+}
+
+static void
+o_jox_end_letter(struct letter *lp)
+{
+  joxer_ee(xo_loc, "letter");
 }
 
 /* This function is passed a pointer to a NORM field; the user member
@@ -457,11 +472,13 @@ o_jox_phon(struct entry *e)
   f1(/* @phon */ (ccp)e->phon);
 }
 
+#if 0
 static void
 o_jox_proplist(const char *p)
 {
   f1(/* @proplist */ p);
 }
+#endif
 
 static void
 o_jox_root(struct entry *e)

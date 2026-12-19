@@ -88,8 +88,7 @@ ei_sH(void *userData, const char *name, const char **atts)
 	      if (!currqman->letter_used)
 		{
 		  fprintf(currqman->fp,
-			  "<letter xmlns:dc=\"http://dublincore.org/documents/2003/06/02/dces/\" "
-			  "dc:title=\"%s\">", currqman->letter);
+			  "<letter dc:title=\"%s\">", currqman->letter);
 		  currqman->letter_used = 1;
 		}
 	      ++currqman->ent;
