@@ -34,7 +34,7 @@ if [ -s 01tmp/odo-glo-langs ]; then
     for a in `cat 01tmp/odo-glo-langs` ; do mkdir -p 01bld/$a ; done
     glosigx -s >01tmp/glo.sig
     sigglox -a 01tmp/glo.sig -p $odo_proj 01tmp/l.sig
-    for a in `grep -v qpn- 01tmp/sig-langs` ; do
+    for a in `cat 01tmp/odo-glo-langs` ; do
 	awp=01bld/$a/articles-with-periods.xml
 	if [ -r 00lib/$a.glo ]; then
 	    g="-m 00lib/$a.glo"
