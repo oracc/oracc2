@@ -17,8 +17,9 @@ typedef gdlr_node_fnc GDLR_config[128];
 extern int gdlr_orig_text(Node *c, FILE *fp);
 extern int gdlr_c10e_text(Node *c, FILE *fp);
 extern int gdlr_ascii_text(Node *c, FILE *fp);
-extern gdlr_node_fnc *gr_funcs;
 extern gdlr_node_fnc gr_wf_fncs[128];
+extern gdlr_node_fnc *gr_funcs;
+
 extern GDLR_config *gdlr_clone_fncs(GDLR_config *f);
 extern int gdlr_vx_flags(Node *np, FILE *fp);
 extern GDLR_config *vx_oatf_config;
@@ -30,12 +31,13 @@ extern GDLR_config *vx_oatf_config;
 
 extern void gdl_render_setup_wf(void);
 extern GDLR_config *gdl_render_setup_vx(int gdl_vx_mode, gdlr_node_fnc textfunc);
-extern GDLR_config gdlr_wfa_config, gdlr_wfc_config, gdlr_wfo_config;
+extern GDLR_config gdlr_wfa_config, gdlr_wfc_config, gdlr_wfo_config, gdlr_sig_config;
 extern void gdlr_ascii_funcs(GDLR_config *cp);
 extern int gdlr_vxc_openers(Node *np, FILE *fp);
 extern int gdlr_vxc_closers(Node *np, FILE *fp);
 extern int gdlr_vx_flags(Node *np, FILE *fp);
 extern unsigned char *gdl_render(Node *np, GDLR_config *gc);
+extern unsigned char *gdl_render_sig(Node *np);
 extern void gdl_render_fp(Node *np, GDLR_config *c, FILE *fp);
 extern unsigned char *gdl_render_str(Mloc *mloc, unsigned const char *s, GDLR_config *c);
 extern void gdl_output(Node *np, FILE *fp);

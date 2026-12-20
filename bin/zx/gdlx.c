@@ -14,6 +14,7 @@
 #include <rnvif.h>
 #include <rnvxml.h>
 #include <gdllib.h>
+#include <gdlr.h>
 #include <gt.h>
 #include <gsort.h>
 #include <gvl.h>
@@ -196,7 +197,7 @@ process_one(Tree *tp, char *s)
 	{
 	  if (signatures)
 	    {
-	      const char *sig = gdlsig(tp);
+	      unsigned const char *sig = gdl_render_sig(tp->root);
 	      if (bare_mode)
 		fprintf(stdout, "%s\n", sig);
 	      else
