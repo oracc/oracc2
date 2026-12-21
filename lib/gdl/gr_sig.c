@@ -48,7 +48,7 @@ gr_sig_delim(Node *np, FILE *fp)
       Prop *d = prop_find_kv(np->props, "g:delim", NULL);
       if (d)
 	{
-	  const char *sep = d->u.k->v;
+	  sep = d->u.k->v;
 	  switch (*sep)
 	    {
 	    case '/':
@@ -86,6 +86,7 @@ gr_sig_oid(Node *np, FILE *fp)
     }
   else
     fputs("q9g", fp); /* q9g is a bad grapheme in a sig */
+  gr_sig_delim(np, fp);
 }
 
 /* Functions and accessor array for gr_sig */
