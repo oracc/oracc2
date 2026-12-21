@@ -699,7 +699,7 @@ sx_marshall(struct sl_signlist *sl)
       struct sl_token *tp = NULL;
       sl->values[i] = hash_find(sl->hventry, (ucp)keys[i]);
       tp = tokfind(sl->htoken, (ucp)keys[i]);
-      sl->values[i]->sort = tp->c;
+      sl->values[i]->sort = tp ? tp->c : 100000;
       /* Sort fowners if there are any */
       if (sl->values[i]->fowners)
 	{

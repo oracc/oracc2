@@ -1379,7 +1379,8 @@ sx_w_jx_value(struct sx_functions *f, struct sl_signlist *sl, struct sl_inst *v,
 #endif
 	  joxer_ea(&v->mloc, "sl:v", ratts);
 	  joxer_eaaa(&v->mloc, "sl:name", NULL);
-	  grx_jox(tp->gdl, NULL);
+	  if (tp && tp->gdl)
+	    grx_jox(tp->gdl, NULL);
 	  joxer_eeaa(&v->mloc, "sl:name");
 
 	  if (v->lp)
@@ -1389,7 +1390,7 @@ sx_w_jx_value(struct sx_functions *f, struct sl_signlist *sl, struct sl_inst *v,
   else
     {
       if (in_value)
-	joxer_ee(&v->mloc, "sl:v");
+	joxer_ee(v ? &v->mloc : NULL, "sl:v");
       in_value = 0;
       joxer_ac();
     }

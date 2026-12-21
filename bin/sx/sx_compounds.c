@@ -22,6 +22,8 @@ static void sx_compound(struct sl_signlist *sl, Node *gdl, const char *oid);
 static void sx_compound_node(Node *np, struct sl_signlist *sl, const char *oid, int depth);
 static void sx_compound_data(struct sl_signlist *sl, const char *sgnname, const char *cpdname, enum sxc_type t);
 
+static List *lcpd;
+
 /* The list of compounds has been made while reading the input.
    Compounds are always registered under an sl_sign*: signs which only
    occur as forms are processed using the sl_sign* which is the host
@@ -70,12 +72,16 @@ sx_compounds(struct sl_signlist *sl)
 	      if (hash_find(sl->h_kdata, (uccp)buf))
 		{
 		  in_subsl = 1;
-		  list_add(sl->kdata_cpds, (void*)tokp->gdl->kids->text);		  
+		  list_add(sl->kdata_cpds, (void*)tokp->gdl->kids->text);
 		}
 	    }
-	    
+	  lcpd = list_create(LIST_SINGLE);
 	  sx_compound_node(tokp->gdl->kids, sl, (ccp)s->name, 0);
-	  
+	  if (list_len(lcpd))
+	    {
+	      unsigned char *cpdsig = list_concat(lcpd);
+	      fprintf(stderr, "%s => %s\n", ip->atoid, cpdsig);
+	    }
 	  if (last_g)
 	    sx_compound_data(sl, last_g, (ccp)s->name, sxc_final);
 
