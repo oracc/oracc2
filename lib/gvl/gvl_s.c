@@ -184,6 +184,11 @@ gvl_s(Node *ynp)
 		{
 		  gp->type = "n";
 		  ynp->name = "g:n";
+		  if ('n' == *gp->orig)
+		    {
+		      gp->oid = (ccp)gvl_lookup((uccp)"N");
+		      gp->sign = (uccp)"N";
+		    }
 		  gdl_prop_kv(ynp, GP_ATTRIBUTE, PG_GDL_INFO, "form", ynp->text);
 		}
 	      else

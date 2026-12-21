@@ -4,6 +4,7 @@
 #include <oid.h>
 #include "gdllib.h"
 #include "gdlparse.h"
+#include "gdlr.h"
 #include "gt.h"
 
 /* gt -- GDL Tokens: an interface to the GDL library for applications
@@ -90,26 +91,31 @@ static int
 gt_bad_gsig(Mloc *locp, unsigned char *t, const char *s)
 {
   int bad = 0;
-  if (strstr(s, "..") || strchr(s, ' '))
-    bad = 1;
-  else
+  if (s && *s)
     {
-      const char *o = s+1;
-      while (*o)
+      if (strstr(s, "..") || strchr(s, ' '))
+	bad = 1;
+      else
 	{
-	  if ((o = strpbrk(o, "oq")))
+	  const char *o = s+1;
+	  while (*o)
 	    {
-	      if (isdigit(o[-1]))
+	      if ((o = strpbrk(o, "oq")))
 		{
-		  bad = 1;
-		  break;
+		  if (isdigit(o[-1]))
+		    {
+		      bad = 1;
+		      break;
+		    }
+		  ++o;
 		}
-	      ++o;
+	      else
+		break;
 	    }
-	  else
-	    break;
 	}
     }
+  else
+    bad = 1;
   if (bad)
     gdl_last_bad_sig = s;
   else
@@ -152,13 +158,15 @@ gt_token(Mloc *locp, unsigned char *t, int literal, void *user)
       t = (unsigned char *)strdup((char*)xt);
       free((char*)xt);
     }
+  else
+    t = (ucp)strdup((char*)t);
   
   Gt *tokp = NULL;
   
   if (!(tokp = hash_find(gtcfg.h, t)))
     {
       Tree *tp;
-      const char *gsig = NULL, *deep = NULL, *sign = NULL;
+      char *gsig = NULL/*, *deep = NULL*/, *sign = NULL;
       tokp = memo_new(gtcfg.m);
       tokp->t = t;
       if (literal > 0)
@@ -177,15 +185,15 @@ gt_token(Mloc *locp, unsigned char *t, int literal, void *user)
 	  /* deep? or a special mode for unicode rendering? */
 	  gdlsig_depth_mode = -1;
 
-	  gsig = gdlsig(tp);
+	  gsig = (char*)gdl_render_sig(tp->root);
 	  if (gt_bad_gsig(locp, t, gsig))
 	    {
 	      fprintf(stderr, "gt_bad_gsig: %s => bad sig %s\n", t, gsig);
 	      return NULL;
 	    }
 
-	  sign = (ccp)gt_snames_of((uccp)gsig);
-  
+	  sign = (char*)gt_snames_of((uccp)gsig);
+#if 0  
 	  gdlsig_depth_mode = 1;
 	  deep = gdlsig(tp);
 	  if (deep)
@@ -195,7 +203,8 @@ gt_token(Mloc *locp, unsigned char *t, int literal, void *user)
 		  free((void*)deep);
 		  deep = NULL;
 		}
-	    }		
+	    }
+#endif
 	}
 
       tokp->priority = 100;
@@ -214,11 +223,13 @@ gt_token(Mloc *locp, unsigned char *t, int literal, void *user)
 
       tokp->gsh = gsort_prep(tp);
       tokp->gsig = gsig;
-      tokp->deep = deep;
+      tokp->deep = NULL/*deep*/;
       tokp->sign = sign;
       tokp->oid_ip = (struct sl_inst *)user;
       hash_add(gtcfg.h, t, tokp);
     }
+  else
+    free(t);
   return tokp;
 }
 

@@ -14,7 +14,7 @@
  *
  * deep means always descend into compounds
  *
- * atoms means extract all minimal compoents, removing '@t' and other modifiers/allograph markers
+ * atoms means extract all minimal components, removing '@t' and other modifiers/allograph markers
  *
  */
 int gdlsig_depth_mode = 0;
