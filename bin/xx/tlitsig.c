@@ -28,7 +28,11 @@ extern int gdl_flex_debug, gdldebug;/*, gdl_orig_mode;*/
 int arg_depth = 0;
 int backward = 0;
 int check_mode = 0;
+
+#if 0
 extern int gdlsig_depth_mode;
+#endif
+
 int error_stdout = 0;
 const char *fname = NULL;
 int gdl_c10e_mode = 1;
@@ -50,19 +54,22 @@ do_one(char *s)
   List *mp = NULL;
   static int saved_deep = -1;
 
+#if 0
   if (-1 == saved_deep)
     saved_deep = gdlsig_depth_mode;
-
   gdl_unicode = 1;
   gdlsig_depth_mode = arg_depth;
+#endif
   
   if (s[strlen(s)-1] == '\n')
     s[strlen(s)-1] = '\0';
   if (s[strlen(s)-1] == '+')
     {
       s[strlen(s)-1] = '\0';
+#if 0
       saved_deep = gdlsig_depth_mode;
       gdlsig_depth_mode = 1;
+#endif
     }
   ++ml.line;
   mesg_init();
@@ -88,7 +95,9 @@ do_one(char *s)
     fprintf(stdout, "%s\n", sig);
   fflush(stdout);
   gdlparse_reset();
+#if 0
   gdlsig_depth_mode = saved_deep;
+#endif
   /*tree_term(tp);*/ /* don't do this per-tree any more */
 }
 
