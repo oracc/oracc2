@@ -176,14 +176,16 @@ gt_token(Mloc *locp, unsigned char *t, int literal, void *user)
 	}
       else
 	{
-	  extern int gdlsig_depth_mode;
 	  Tree *gtp = gt_get_tree();
 	  gdlparse_init(gtp->tm, gtp->user);
 
 	  tp = gdlparse_string(locp, (char*)t);
 
+#if 0
 	  /* deep? or a special mode for unicode rendering? */
+	  extern int gdlsig_depth_mode;
 	  gdlsig_depth_mode = -1;
+#endif
 
 	  gsig = (char*)gdl_render_sig(tp->root);
 	  if (gt_bad_gsig(locp, t, gsig))
