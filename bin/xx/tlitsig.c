@@ -8,6 +8,7 @@
 #include <ns-gdl.h>
 #include <gdllib.h>
 #include <gdlparse.h>
+#include <gdlr.h>
 #include <gvl.h>
 #include <lng.h>
 
@@ -78,7 +79,7 @@ do_one(char *s)
       else
 	mesg_print2(stderr, mp);
     }
-  const char *sig = gdlsig(tp);
+  unsigned char *sig = gdl_render_sig(tp->root);
   if (backward)
     fprintf(stdout, "%s => %s\n", s, sig); /* tlitsig.plx format */
   else if (tabbed)
@@ -136,9 +137,9 @@ helper_mode(void)
 int
 main(int argc, char **argv)
 {
+  gdllib_init();
   gdl_flex_debug = gdldebug = 0;
-  gdl_set_word_id("w");  
-  gdl_legacy_lexer(0);
+  GDL *gp = gdl_GDL();
   options(argc, argv, "abcdf:hinop:Prstvw");
 
   gdlxml_setup();
@@ -148,7 +149,9 @@ main(int argc, char **argv)
     gvl_setup(project, project, "020"); /*FIXME*/
   lang_init();
   Tree *tp = tree_init();
-  gdlparse_init(tp->tm, gdl_GDL());
+  gdlparse_init(tp->tm, gp);
+  gdl_set_word_id("w");  
+  gdl_legacy_lexer(0);
   
   if (argv[optind])
     {
