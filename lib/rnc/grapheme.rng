@@ -134,15 +134,17 @@
   </define>
   <!-- Numbers -->
   <define name="n.model">
-    <ref name="r"/>
     <optional>
-      <choice>
-        <ref name="v"/>
-        <ref name="s"/>
-        <ref name="c"/>
-        <ref name="q"/>
-        <ref name="g"/>
-      </choice>
+      <ref name="r"/>
+      <optional>
+        <choice>
+          <ref name="v"/>
+          <ref name="s"/>
+          <ref name="c"/>
+          <ref name="q"/>
+          <ref name="g"/>
+        </choice>
+      </optional>
     </optional>
   </define>
   <define name="r">
