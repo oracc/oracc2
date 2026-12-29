@@ -45,7 +45,9 @@ int check_mode = 0;
 int cuneify_mode = 0;
 int gdlseq_mode = 0;
 int gdlseq_oid_mode = 0;
+#if 0
 extern int gdlsig_depth_mode;
+#endif
 int gt_mode = 0;
 int error_stdout = 0;
 const char *fname = NULL;
@@ -229,16 +231,20 @@ do_one(char *s)
   Tree *tp = NULL;
   static int saved_deep = -1;
 
+#if 0
   if (-1 == saved_deep)
     saved_deep = gdlsig_depth_mode;
+#endif
   
   if (s[strlen(s)-1] == '\n')
     s[strlen(s)-1] = '\0';
   if (s[strlen(s)-1] == '+')
     {
       s[strlen(s)-1] = '\0';
+#if 0
       saved_deep = gdlsig_depth_mode;
       gdlsig_depth_mode = 1;
+#endif
     }
   
   if (ml.line)
@@ -253,8 +259,10 @@ do_one(char *s)
   tp = tcurr;
 
   process_one(tp, s);
-  
+
+#if 0
   gdlsig_depth_mode = saved_deep;
+#endif
   /*tree_term(tp);*/
 }
 
@@ -453,9 +461,11 @@ opts(int opt, const char *arg)
     case 'C':
       cuneify_mode = 1;
       break;
+#if 0
     case 'd':
       gdlsig_depth_mode = 1;
       break;
+#endif
     case 'e':
       error_stdout = 1;
       mesg_prefix(">>");

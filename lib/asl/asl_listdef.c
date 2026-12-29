@@ -76,7 +76,7 @@ asl_bld_listdef(Mloc *locp, struct sl_signlist *sl, const char *name, const char
 			  l = (char*)pool_alloc(n+1, sl->p);
 			  snprintf(l, n+1, "%s%03d", name, x);
 			}
-		      asl_bld_token(locp, sl, (ucp)l, 1);
+		      (void)asl_bld_token(locp, sl, (ucp)l, 1);
 		      list_add(nlist, l);
 		    }
 		  str = end;
@@ -116,7 +116,7 @@ asl_bld_listdef(Mloc *locp, struct sl_signlist *sl, const char *name, const char
 	  *ins = '\0';
 	  ucp l = pool_copy((uccp)buf, sl->p);
 	  list_add(nlist, l);
-	  asl_bld_token(locp, sl, (ucp)l, 1);
+	  (void)asl_bld_token(locp, sl, (ucp)l, 1);
 	  while (*str && isspace(str[1]))
 	    ++str;
 	}

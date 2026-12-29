@@ -121,6 +121,7 @@ struct sl_signlist
   struct sl_inst *curr_inst; /* used to attach meta to correct tag */
   int curr_invalid; 		/* 1=@sign- 2=@form- 3=@v- */
   List *compounds;
+  List *pending_tokens;		/* a list of compounds that asl_bld_token has had to defer */
   Hash *hcomponly;		/* hash of compoundonly combining sign and form level */
   List *componly;		/* @compoundonly sl_inst *; can be sign-level or form-level */
   List *linklists; 		/* list of the lists of @link that occur in sign or

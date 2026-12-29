@@ -1160,6 +1160,15 @@ x_tle_atts(struct sl_signlist *sl, struct sl_inst *s)
       list_add(a, (void*)xmlify(s->key));
     }
 
+  if (s->u.s->deep && *s->u.s->deep)
+    {
+      if (!s->u.s->oid || strcmp(s->u.s->oid, s->u.s->deep))
+	{
+	  list_add(a, "deep");
+	  list_add(a, (void*)xmlify((uccp)s->u.s->deep));
+	}
+    }
+
   if (s->u.s->fake)
     {
       list_add(a, "fake");

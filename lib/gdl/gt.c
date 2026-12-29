@@ -181,32 +181,16 @@ gt_token(Mloc *locp, unsigned char *t, int literal, void *user)
 
 	  tp = gdlparse_string(locp, (char*)t);
 
-#if 0
-	  /* deep? or a special mode for unicode rendering? */
-	  extern int gdlsig_depth_mode;
-	  gdlsig_depth_mode = -1;
-#endif
-
-	  gsig = (char*)gdl_render_sig(tp->root);
-	  if (gt_bad_gsig(locp, t, gsig))
+	  if (!user && -1 != literal) /* homophone bases can't have signatures */
 	    {
-	      fprintf(stderr, "gt_bad_gsig: %s => bad sig %s\n", t, gsig);
-	      return NULL;
-	    }
-
-	  sign = (char*)gt_snames_of((uccp)gsig);
-#if 0  
-	  gdlsig_depth_mode = 1;
-	  deep = gdlsig(tp);
-	  if (deep)
-	    {
-	      if (!strchr(deep, '.'))
+	      gsig = (char*)gdl_render_sig(tp->root, 0);
+	      if (gt_bad_gsig(locp, t, gsig))
 		{
-		  free((void*)deep);
-		  deep = NULL;
+		  fprintf(stderr, "gt_bad_gsig: %s => bad sig %s\n", t, gsig);
+		  return NULL;
 		}
+	      sign = (char*)gt_snames_of((uccp)gsig);
 	    }
-#endif
 	}
 
       tokp->priority = 100;

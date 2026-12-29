@@ -105,7 +105,7 @@ sx_unicode(struct sl_signlist *sl)
   
   /* Index the signs that have unames -- those are encoded so we treat
      them as atoms even if they are compounds */
-  int i;  
+  int i;
   for (i = 0; i < sl->nsigns; ++i)
     {
       if (sl->signs[i]->inst->valid)

@@ -86,7 +86,8 @@ sl.signform.attr =
     attribute cpd-refs { xsd:IDREFS }?,
     attribute fake { "1" }?,
     attribute num { "1" }?,
-    attribute key { text }?
+    attribute key { text }?,
+    attribute deep { text }?
 
 sl.signform.note =
     (sl.inote

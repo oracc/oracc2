@@ -54,6 +54,7 @@ int use_oid_tab = 0;
 int sll_output = 0;
 int sortcode_output = 0;
 int scripts_dump = 0;
+int sx_boot_oid = 0;
 int syss_dump = 0;
 int tree_output = 0;
 int unicode_from_parent = 0;
@@ -95,7 +96,7 @@ main(int argc, char * const*argv)
   Pool *inl_pool;
 
   signals(argc, argv);
-  
+
   xo_loc = malloc(sizeof(Mloc));
   asl_flex_debug = gdl_flex_debug = 0;
   mesg_init();
@@ -110,9 +111,19 @@ main(int argc, char * const*argv)
   gsort_init();
   inl_set_pool(inl_pool = pool_init());
   
-  if (options(argc, argv, "ab::cCD:d:eg:iI:jJ:K:l:L:m:nNMoOP:p:qQs::StTuUvVxX:?"))
+  if (options(argc, argv, "ab::BcCD:d:eg:iI:jJ:K:l:L:m:nNMoOP:p:qQs::StTuUvVxX:?"))
     exit(1);
 
+  if (sx_boot_oid)
+    {
+      extern void asl_oid_set_oids(Hash *h);
+      Hash *h = sx_boot_oids("/Users/stinney/orc/osl/00lib/osl.asl");
+      if (sx_boot_oid > 1)
+	exit(0);
+      else
+	asl_oid_set_oids(h);
+    }
+  
   if (trace_mode == 2)
     rnvtrace = 1;
   else
@@ -385,6 +396,9 @@ opts(int opt, const char *arg)
       boot_mode = 1; /* write sll output to 02pub/sl/sl.tsv */
       if (arg)
 	boot_asl = arg;
+      break;
+    case 'B':
+      ++sx_boot_oid;
       break;
     case 'c':
       check_mode = 1;

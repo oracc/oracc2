@@ -8,6 +8,7 @@
 #include <sll.h>
 #include <gdllib.h>
 #include <gdlparse.h>
+#include <gdlr.h>
 #include <gt.h>
 #include <oid.h>
 #include <asl.tab.h>
@@ -49,9 +50,48 @@ new_inst(struct sl_signlist *sl)
 }
 
 static Hash *oids;
-static unsigned const char *asl_oid_lookup(unsigned const char *key)
+static Hash *asloids = NULL;
+
+void
+asl_oid_set_oids(Hash *h)
 {
-  return hash_find(oids, key);
+  asloids = h;
+}
+
+static unsigned const char *
+asl_oid_lookup(unsigned const char *key)
+{
+#if 1
+  if (strchr((ccp)key, ';'))
+    return NULL;
+  const char *o = hash_find(asloids, key);
+  if (o)
+    return (uccp)o;
+  else
+    {
+#if 0
+      if (!strstr((ccp)key, U_s_x_u8str))
+	fprintf(stderr, "asl_oid_lookup: %s not found in asloids\n", key);
+#endif
+      return NULL;
+    }
+#else
+  if ('o' == *key && isdigit(key[1]))
+    return hash_find(oids, key);
+  else if (sll_has_sign_indicator(key))
+    return hash_find(oids, key);
+  else
+    {
+      if (curr_asl->curr_form)
+	key =
+	  (curr_asl->curr_form->type == 's'
+	   ? curr_asl->curr_form->u.s->name
+	   : curr_asl->curr_form->u.f->name);
+      else
+	key = curr_asl->curr_sign->name;
+      return hash_find(oids, key);
+    }
+#endif
 }
 
 unsigned const char *
@@ -148,14 +188,18 @@ asl_bld_init(void)
   sl->compounds = list_create(LIST_SINGLE);
   sl->componly = list_create(LIST_SINGLE);
   sl->hcomponly = hash_create(128);
+  sl->pending_tokens = list_create(LIST_SINGLE);
   sl->hnums = hash_create(1000);
 
   sl->notes = new_inst(sl);
   sl->notes->type = 'S';
   sl->notes->u.S = sl;
 
-  /* Preload the current set of SL oids */
-  oids = oid_domain_hash(NULL, "oid", "sl");
+  /* Preload the current set of SL oids unless we already built a set from the .asl */
+  if (asloids)
+    oids = asloids;
+  else
+    oids = oid_domain_hash(NULL, "oid", "sl");
   gt_set_oids(oids);
 
   (void)gvl_setup(NULL, NULL, NULL);
@@ -314,7 +358,7 @@ asl_bld_token(Mloc *locp, struct sl_signlist *sl, unsigned char *t, int literal)
   static int nth = 0;
   if (nth++)
     gdlparse_reset();
-  Gt *tokp = gt_token(locp, t, (literal>0) || asl_literal_flag, sl->curr_inst);
+  Gt *tokp = gt_token(locp, t, literal ? literal : asl_literal_flag, sl->curr_inst);
   if (!tokp)
     fprintf(stderr, "asl_bld_token: %s -> NULL\n", t);
   asl_literal_flag = 0;
@@ -517,8 +561,6 @@ asl_register_sign(Mloc *locp, struct sl_signlist *sl, struct sl_sign *s)
 	  lp = memo_new(sl->m_letters);
 
 	  hash_add(sl->hletters, letter, lp);
-
-
 	  lp->name = letter;
 	  lp->lname = lname;
 	  lp->code = code;
@@ -601,7 +643,7 @@ asl_bld_form(Mloc *locp, struct sl_signlist *sl, const unsigned char *n, int min
 	    {
 	      f = memo_new(sl->m_forms);
 	      f->name = n;
-	      f->deep = tp->deep;
+	      f->deep = /*tp->deep*/ (ccp)gdl_render_sig(tp->gdl, 1);
 	      f->insts = list_create(LIST_SINGLE);
 	      list_add(f->insts, i);
 	      f->owners = list_create(LIST_SINGLE);
@@ -1323,7 +1365,7 @@ asl_bld_sign_sub(Mloc *locp, struct sl_signlist *sl, const unsigned char *n,
       s->inst = i;
       i->type = 's';
       if (tp)
-	s->deep = tp->deep;
+	s->deep = /*tp->deep*/ (ccp)gdl_render_sig(tp->gdl, 1);
       i->mloc = *locp;
       i->valid = (Boolean)!minus_flag;
       i->query = (Boolean)query;

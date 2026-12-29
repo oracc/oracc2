@@ -5,8 +5,8 @@ my $webdir = shift @ARGV;
 die "odo-colours.plx: must give webdir on command line\n"
     unless $webdir;
 
-my $oraccbin = "/home/oracc/bin";
-my $oracc_colours = "/home/oracc/lib/data/p3colours.txt";
+my $oraccbin = "/Users/stinney/orc/bin";
+my $oracc_colours = "/Users/stinney/orc/lib/data/p3colours.txt";
 
 my %colours = ();
 my %classes = ();

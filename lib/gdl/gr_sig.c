@@ -1,12 +1,38 @@
 #include <oraccsys.h>
 #include <unidef.h>
 #include "gdllib.h"
+#include "gdlparse.h"
 #include "gdlr.h"
 
+/* Render the GDL tree as a signature.  In addition to custom
+ * iteration we use custom gr_funcs[1], i.e., gdlr_text, formatters
+ * which emit oids (or deep signatures if deep sigs are requested)
+ */
+
+static int gr_sig_in_c = 0;
+
+static int gr_sig_oid_deep(Node *np, FILE *fp);
+static int gr_sig_oid_norm(Node *np, FILE *fp);
+
 unsigned char *
-gdl_render_sig(Node *np)
+gdl_sig_str(Mloc *mp, unsigned char *atf, int frag_ok, int deep)
+{
+  unsigned char *sig = NULL;
+  gdlparse_reset();
+  gdlparse_string(mp, (char*)atf);
+  if (tcurr)
+    sig = gdl_render_sig(tcurr->root, deep);
+  return sig;
+}
+
+unsigned char *
+gdl_render_sig(Node *np, int deep)
 {
   gr_funcs = gdlr_sig_config;
+  if (deep)
+    gr_funcs[1] = gr_sig_oid_deep;
+  else
+    gr_funcs[1] = gr_sig_oid_norm;
   char *wf_buf = NULL;
   size_t wf_len = 0;
   FILE *wf_fp = open_memstream(&wf_buf, &wf_len);
@@ -29,53 +55,56 @@ gdl_render_sig(Node *np)
 void
 gr_sig_delim(Node *np, FILE *fp)
 {
-  const char *sep = NULL;
-  if (np->next && 'w' == np->name[2]) /* cheat for g:w */
-    sep = "_";
-  else if (!np->next)
+  if (!gr_sig_in_c)
     {
-      if (np->rent && !strcmp(np->rent->name, "g:gg"))
+      const char *sep = NULL;
+      if (np->next && 'w' == np->name[2]) /* cheat for g:w */
+	sep = "_";
+      else if (!np->next)
 	{
-	  Prop *d = prop_find_kv(np->props, "g:delim", NULL);
-	  if (d && ':' == *d->u.k->v)
-	    sep = ":";
-	  else
-	    sep = ".";
-	}
-    }
-  else
-    {
-      Prop *d = prop_find_kv(np->props, "g:delim", NULL);
-      if (d)
-	{
-	  sep = d->u.k->v;
-	  switch (*sep)
+	  if (np->rent && !strcmp(np->rent->name, "g:gg"))
 	    {
-	    case '/':
-	    case '.':
-	    case '-':
-	    case ':':
-	    case '+':
-	      sep = ".";
-	      break;
-	    case '3':
-	    case '4':
-	      /* can't happen? */;
-	      break;
-	    default:
-	      if ((unsigned char)(*sep) > 127)
-		sep = "*";
+	      Prop *d = prop_find_kv(np->props, "g:delim", NULL);
+	      if (d && ':' == *d->u.k->v)
+		sep = ":";
+	      else
+		sep = ".";
 	    }
 	}
       else
-	sep = ".";
+	{
+	  Prop *d = prop_find_kv(np->props, "g:delim", NULL);
+	  if (d)
+	    {
+	      sep = d->u.k->v;
+	      switch (*sep)
+		{
+		case '/':
+		case '.':
+		case '-':
+		case ':':
+		case '+':
+		  sep = ".";
+		  break;
+		case '3':
+		case '4':
+		  /* can't happen? */;
+		  break;
+		default:
+		  if ((unsigned char)(*sep) > 127)
+		    sep = "*";
+		}
+	    }
+	  else
+	    sep = ".";
+	}
+      if (sep)
+	fputs(sep, fp);
     }
-  if (sep)
-    fputs(sep, fp);
 }
 
-void
-gr_sig_oid(Node *np, FILE *fp)
+static int
+gr_sig_oid_norm(Node *np, FILE *fp)
 {
   if (np->user && ((Node*)np->user)->utype == N_U_GVL)
     {
@@ -87,6 +116,30 @@ gr_sig_oid(Node *np, FILE *fp)
   else
     fputs("q9g", fp); /* q9g is a bad grapheme in a sig */
   gr_sig_delim(np, fp);
+  return 0;
+}
+
+static int
+gr_sig_oid_deep(Node *np, FILE *fp)
+{
+  if (np->user && ((Node*)np->user)->utype == N_U_GVL)
+    {
+      const char *o = ((gvl_g*)np->user)->oid;
+      if (o)
+	{
+	  const char *d = (ccp)gvl_lookup(sll_tmp_key((uccp)o, "d"));
+	  if (d)
+	    fputs(d, fp);
+	  else
+	    fputs(o, fp);
+	}
+      else
+	fputs("q9o", fp); /* q9o is a good grapheme with a bad OID */
+    }
+  else
+    fputs("q9g", fp); /* q9g is a bad grapheme in a sig */
+  gr_sig_delim(np, fp);
+  return 0;
 }
 
 /* Functions and accessor array for gr_sig */
@@ -109,11 +162,10 @@ grf(b)(Node *np, FILE *fp)
 int
 grf(c)(Node *np, FILE *fp)
 {
-  fputc('|', fp);
+  gr_sig_in_c = 1;
   if (np->kids && !strcmp(np->kids->name, "g:b"))
     {
       gdlr_node(np->kids, fp);
-      fputc('|', fp);
       Node *k;
       for (k = np->kids->next; k; k = k->next)
 	gdlr_node(k, fp);
@@ -123,8 +175,8 @@ grf(c)(Node *np, FILE *fp)
       Node *k;
       for (k = np->kids; k; k = k->next)
 	gdlr_node(k, fp);
-      fputc('|', fp);
-    }  
+    }
+  gr_sig_in_c = 0;
   return 0;
 }
 
@@ -231,7 +283,7 @@ grf(m)(Node *np, FILE *fp)
 int
 grf(n)(Node *np, FILE *fp)
 {
-  gr_sig_oid(np, fp);
+  gdlr_text(np, fp);
   return 0;
 }
 
@@ -247,7 +299,7 @@ grf(o)(Node *np, FILE *fp)
 int
 grf(p)(Node *np, FILE *fp)
 {
-  gr_sig_oid(np, fp);
+  gdlr_text(np, fp);
   return 0;
 }
 
@@ -268,7 +320,7 @@ grf(r)(Node *np, FILE *fp)
 int
 grf(s)(Node *np, FILE *fp)
 {
-  gr_sig_oid(np, fp);
+  gdlr_text(np, fp);
   return 0;
 }
 
@@ -281,7 +333,7 @@ grf(t)(Node *np, FILE *fp)
 int
 grf(v)(Node *np, FILE *fp)
 {
-  gr_sig_oid(np, fp);
+  gdlr_text(np, fp);
   return 0;
 }
 
@@ -352,7 +404,7 @@ gr_node_sig(Node *np, FILE *fp)
 GDLR_config gdlr_sig_config =
   {
     [0] = gr_node_sig,
-    [1] = gdlr_c10e_text,
+    [1] = gr_sig_oid_norm,
     ['a'] = grf(a),
     ['A'] = grf(a),
     ['b'] = grf(b),

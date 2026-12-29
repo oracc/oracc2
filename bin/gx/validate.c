@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <gdllib.h>
+#include <gdlr.h>
 #include "gx.h"
 #include "validate_fncs.c"
 extern void iterator(struct cbd *c, iterator_fnc fncs[]);
@@ -47,18 +48,18 @@ v_allow(struct entry *e)
   for (lp = e->allows->first; lp; lp = lp->next)
     {
       struct allow *ap = lp->data;
-      const char *sig = NULL;
+      unsigned char *sig = NULL;
      
       /*lnum = ap->l.line; file = ap->l.file;*/
       /* warning("validating @allow\n"); */
       
       /* check that lhs and rhs both resolve to gdl sigs */
-      if ((sig = gdlsig_str(&ap->l, ap->lhs,1,1)))
+      if ((sig = gdl_sig_str(&ap->l, ap->lhs,1,1)))
 	{
 	  ap->lsig = pool_copy((ucp)sig, csetp->pool);
 	  hash_add(e->b_allow, ap->lsig, ap);
 	}
-      if ((sig = gdlsig_str(&ap->l, ap->rhs,1,1)))
+      if ((sig = gdl_sig_str(&ap->l, ap->rhs,1,1)))
 	{
 	  ap->rsig = pool_copy((ucp)sig, csetp->pool);
 	  hash_add(e->b_allow, ap->rsig, ap);
@@ -157,12 +158,12 @@ core_check(Hash *hpri, Hash *hsig, List *lcore)
       else
 	{
 	  status = "unknown";
-	  coresig = gdlsig_str(&tok->l,buf,1,1);
+	  coresig = gdl_sig_str(&tok->l,buf,1,1);
 	}
       if (coresig)
 	{
 	  const unsigned char *should = hash_find(hsig, (uccp)coresig);
-	  if (should && strcmp(should, buf))
+	  if (should && strcmp((ccp)should, (ccp)buf))
 	    mesg_verr(&tok->l, "core of base %s should be %s\n", pri, should);
 	  else
 	    ; /* should be OK for the core of a determined base not to occur as a non-determined base */
@@ -193,11 +194,11 @@ v_bases(struct entry *e)
       List *bp = ((List *)(outer->data));
       List_node *inner = bp->first;
       struct loctok *ltp = (struct loctok *)inner->data;
-      const char *sig = NULL, *pri_sig;
+      unsigned char *sig = NULL, *pri_sig;
       unsigned char *pri;
       
       pri = ltp->tok;
-      if ((sig = gdlsig_str(&ltp->l,pri,1,1)))
+      if ((sig = gdl_sig_str(&ltp->l,pri,1,1)))
 	{
 	  unsigned char *known_sig = NULL;
 	  if (verbose)
@@ -217,7 +218,7 @@ v_bases(struct entry *e)
 	      if (strchr((ccp)pri, '{'))
 		{
 		  unsigned char *tmp = core_reduce(pri);
-		  const char *sig = gdlsig_str(&ltp->l,tmp,1,1);
+		  const char *sig = gdl_sig_str(&ltp->l,tmp,1,1);
 		  hash_add(hcore, pool_copy((uccp)sig, csetp->pool), pool_copy(tmp, csetp->pool));
 		  free(tmp);
 		  list_add(lcorecheck, ltp);
@@ -228,7 +229,7 @@ v_bases(struct entry *e)
 	  /*free((char *)sig);*/ /* CHECK ME! */
 	}
       else
-	mesg_verr(&ltp->l,"gdlsig_str failed on %s", pri);
+	mesg_verr(&ltp->l,"gdl_sig_str failed on %s", pri);
 
       /* Additional list members are alt bases */
       if (list_len(bp) > 1)
@@ -242,7 +243,7 @@ v_bases(struct entry *e)
 	      alt = ltp->tok;
 	      if (verbose)
 		fprintf(stderr, "%s:%d: adding alt %s to pri %s\n", file, lnum, alt, pri);
-	      alt_sig = gdlsig_str(&ltp->l, alt,1,1);
+	      alt_sig = gdl_sig_str(&ltp->l, alt,1,1);
 	      if (strcmp((ccp)pri_sig,(ccp)alt_sig))
 		mesg_verr(&ltp->l, "alt %s is not equivalent to primary %s (%s != %s)", alt, pri, alt_sig, pri_sig);
 	      else
@@ -373,7 +374,7 @@ v_forms(struct entry *e)
 		  else
 		    {
 		      const char *sig;
-		      sig = gdlsig_str(&l, (ucp)f2p->base,1,1);
+		      sig = gdl_sig_str(&l, (ucp)f2p->base,1,1);
 		      if (sig)
 			{
 			  unsigned char *sig_pri = hash_find(e->b_sig, (ucp)sig);
@@ -384,7 +385,7 @@ v_forms(struct entry *e)
 			}
 		      else
 			{
-			  mesg_verr(&l,"gdlsig_str failed on %s", pri);
+			  mesg_verr(&l,"gdl_sig_str failed on %s", pri);
 			}
 		    }
 		}
