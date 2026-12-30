@@ -30,9 +30,9 @@ static List *xgi_stack;
 static char xgi_flags[5];
 
 struct xnn_nstab *jsn_xmlns_atts, *xml_xmlns_atts;
-
+extern Mloc *xo_loc;
 static Mloc *ehmp;
-#define joxer_mloc(l) ehmp=(l)
+#define joxer_mloc(l) xo_loc=ehmp=(l)
 
 #if 0
 extern int (*er_printf)(char *format,...);

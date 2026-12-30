@@ -58,7 +58,7 @@
 Tree *tcurr;
 
 extern void gdllex_destroy(void);
-static void gdlparse_deep(Node *np, void *mptr);
+/*static void gdlparse_deep(Node *np, void *mptr);*/
 
 Tree*
 gdl_literal(Mloc *m, char *s)
@@ -119,12 +119,15 @@ gdlparse_string(Mloc *m, char *s)
   if (nonw_found)
     wd_list = gdl_rem_nonw(wd_list);
 
+#if 0
   if (deep_parse)
     tree_iterator(tcurr, m, gdlparse_deep, NULL);
+#endif
 
   return tcurr;
 }
 
+#if 0
 static void
 gdlparse_deep(Node *np, void *mptr)
 {
@@ -161,6 +164,7 @@ gdlparse_deep(Node *np, void *mptr)
 	}
     }
 }
+#endif
 
 void
 gdlparse_init(Treemem *tm, GDL *gp)

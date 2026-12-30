@@ -360,7 +360,11 @@ asl_bld_token(Mloc *locp, struct sl_signlist *sl, unsigned char *t, int literal)
     gdlparse_reset();
   Gt *tokp = gt_token(locp, t, literal ? literal : asl_literal_flag, sl->curr_inst);
   if (!tokp)
-    fprintf(stderr, "asl_bld_token: %s -> NULL\n", t);
+    {
+      mesg_verr(locp, "asl_bld_token: %s -> NULL\n", t);
+      mesg_print(stderr);
+      mesg_init();
+    }
   asl_literal_flag = 0;
   return tokp;
 }
@@ -412,7 +416,7 @@ asl_register_sign(Mloc *locp, struct sl_signlist *sl, struct sl_sign *s)
 	}
       
       group = pool_copy(g_base_of_preserve_case(group), sl->p);
- 
+
       if (isdigit(*group))
 	{
 	  unsigned char *n = group;
@@ -643,7 +647,8 @@ asl_bld_form(Mloc *locp, struct sl_signlist *sl, const unsigned char *n, int min
 	    {
 	      f = memo_new(sl->m_forms);
 	      f->name = n;
-	      f->deep = /*tp->deep*/ (ccp)gdl_render_sig(tp->gdl, 1);
+	      if (tp)
+		f->deep = /*tp->deep*/ (ccp)gdl_render_sig(tp->gdl, 1);
 	      f->insts = list_create(LIST_SINGLE);
 	      list_add(f->insts, i);
 	      f->owners = list_create(LIST_SINGLE);

@@ -19,19 +19,16 @@ static Mloc ml;
 Mloc xo_loc;
 FILE *f_xml;
 const char *file;
-int verbose;
-int status;
+int fast_mode;
 int rnvtrace;
+int status;
+int verbose;
 
 extern int gdl_flex_debug, gdldebug;/*, gdl_orig_mode;*/
 
 int arg_depth = 0;
 int backward = 0;
 int check_mode = 0;
-
-#if 0
-extern int gdlsig_depth_mode;
-#endif
 
 int error_stdout = 0;
 const char *fname = NULL;
@@ -52,41 +49,44 @@ do_one(char *s)
 {
   Tree *tp = NULL;
   List *mp = NULL;
-  static int saved_deep = -1;
-
-#if 0
-  if (-1 == saved_deep)
-    saved_deep = gdlsig_depth_mode;
-  gdl_unicode = 1;
-  gdlsig_depth_mode = arg_depth;
-#endif
   
   if (s[strlen(s)-1] == '\n')
     s[strlen(s)-1] = '\0';
   if (s[strlen(s)-1] == '+')
+    s[strlen(s)-1] = '\0';
+
+  unsigned char *sig = NULL;
+  int gdl_need_reset = 0;
+
+  if (fast_mode)
     {
-      s[strlen(s)-1] = '\0';
-#if 0
-      saved_deep = gdlsig_depth_mode;
-      gdlsig_depth_mode = 1;
-#endif
-    }
-  ++ml.line;
-  mesg_init();
-  tp = gdlparse_string(&ml, s);
-  
-  mp = mesg_retrieve();
-  if (mp && list_len(mp))
-    {
-      if (error_stdout)
-	{
-	  mesg_print2(stdout, mp);
-	  fflush(stdout);
-	}
+      if (strchr(s, '('))
+	sig = (ucp)gvl_lookup((uccp)sll_tmp_key((uccp)s, "qv"));
       else
-	mesg_print2(stderr, mp);
+	sig = (ucp)gvl_lookup((uccp)s);
     }
-  unsigned char *sig = gdl_render_sig(tp->root);
+
+  if (!sig)
+    {
+      gdl_need_reset = 1;
+      ++ml.line;
+      mesg_init();
+      tp = gdlparse_string(&ml, s);
+  
+      mp = mesg_retrieve();
+      if (mp && list_len(mp))
+	{
+	  if (error_stdout)
+	    {
+	      mesg_print2(stdout, mp);
+	      fflush(stdout);
+	    }
+	  else
+	    mesg_print2(stderr, mp);
+	}
+      sig = gdl_render_sig(tp->root, arg_depth);
+    }
+  
   if (backward)
     fprintf(stdout, "%s => %s\n", s, sig); /* tlitsig.plx format */
   else if (tabbed)
@@ -94,11 +94,9 @@ do_one(char *s)
   else
     fprintf(stdout, "%s\n", sig);
   fflush(stdout);
-  gdlparse_reset();
-#if 0
-  gdlsig_depth_mode = saved_deep;
-#endif
-  /*tree_term(tp);*/ /* don't do this per-tree any more */
+
+  if (gdl_need_reset)
+    gdlparse_reset();
 }
 
 void
@@ -149,7 +147,7 @@ main(int argc, char **argv)
   gdllib_init();
   gdl_flex_debug = gdldebug = 0;
   GDL *gp = gdl_GDL();
-  options(argc, argv, "abcdf:hinop:Prstvw");
+  options(argc, argv, "abcdFf:hinop:Prstvw");
 
   gdlxml_setup();
   if (!strcmp(project, "pcsl"))
@@ -197,6 +195,9 @@ opts(int opt, const char *arg)
       break;
     case 'd':
       arg_depth = 1;
+      break;
+    case 'F':
+      fast_mode = 1;
       break;
     case 'f':
       fname = optarg;

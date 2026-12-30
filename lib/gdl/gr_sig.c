@@ -60,43 +60,51 @@ gr_sig_delim(Node *np, FILE *fp)
       const char *sep = NULL;
       if (np->next && 'w' == np->name[2]) /* cheat for g:w */
 	sep = "_";
-      else if (!np->next)
+      else
 	{
 	  if (np->rent && !strcmp(np->rent->name, "g:gg"))
 	    {
 	      Prop *d = prop_find_kv(np->props, "g:delim", NULL);
 	      if (d && ':' == *d->u.k->v)
 		sep = ":";
-	      else
+	      else if (d)
 		sep = ".";
 	    }
-	}
-      else
-	{
-	  Prop *d = prop_find_kv(np->props, "g:delim", NULL);
-	  if (d)
+	  else
 	    {
-	      sep = d->u.k->v;
-	      switch (*sep)
+	      Prop *d = prop_find_kv(np->props, "g:delim", NULL);
+	      if (d)
+	      sepswitch:
 		{
-		case '/':
-		case '.':
-		case '-':
-		case ':':
-		case '+':
-		  sep = ".";
-		  break;
-		case '3':
-		case '4':
-		  /* can't happen? */;
-		  break;
-		default:
-		  if ((unsigned char)(*sep) > 127)
-		    sep = "*";
+		  sep = d->u.k->v;
+		  switch (*sep)
+		    {
+		    case '/':
+		    case '.':
+		    case '-':
+		    case ':':
+		    case '+':
+		      sep = ".";
+		      break;
+		    case '3':
+		    case '4':
+		      /* can't happen? */;
+		      break;
+		    default:
+		      if ((unsigned char)(*sep) > 127)
+			sep = "*";
+		    }
+		}
+	      else
+		{
+		  if (strcmp(np->rent->name, "g:w"))
+		    {
+		      d = prop_find_kv(np->rent->props, "g:delim", NULL);
+		      if (d)
+			goto sepswitch;
+		    }
 		}
 	    }
-	  else
-	    sep = ".";
 	}
       if (sep)
 	fputs(sep, fp);
@@ -162,21 +170,7 @@ grf(b)(Node *np, FILE *fp)
 int
 grf(c)(Node *np, FILE *fp)
 {
-  gr_sig_in_c = 1;
-  if (np->kids && !strcmp(np->kids->name, "g:b"))
-    {
-      gdlr_node(np->kids, fp);
-      Node *k;
-      for (k = np->kids->next; k; k = k->next)
-	gdlr_node(k, fp);
-    }
-  else
-    {
-      Node *k;
-      for (k = np->kids; k; k = k->next)
-	gdlr_node(k, fp);
-    }
-  gr_sig_in_c = 0;
+  gdlr_text(np, fp);
   return 0;
 }
 
@@ -208,6 +202,10 @@ grf(d)(Node *np, FILE *fp)
   Node *k;
   for (k = np->kids; k; k = k->next)
     gdlr_node(k, fp);
+
+  /* Pre-dets have no delim after them so provide one here */
+  if (p && !strcmp(p->u.k->v, "pre"))
+    fputs(".", fp);
 
   return 0;
 }

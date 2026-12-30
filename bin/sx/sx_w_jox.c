@@ -235,7 +235,7 @@ sx_w_jx_homophones(struct sx_functions *f, struct sl_signlist *sl)
 			"sort", ssort,
 			NULL);
       joxer_ao("j:bases");
-      joxer_ea(&sl->mloc, "sl:base", ratts);
+      joxer_ea(&tp->oid_ip->mloc, "sl:base", ratts);
       joxer_ao("j:h");
       struct sl_split_value *spv;
       for (spv = list_first(lp); spv; spv = list_next(lp))
@@ -255,10 +255,10 @@ sx_w_jx_homophones(struct sx_functions *f, struct sl_signlist *sl)
 			    "vsort", vsort,
 			    "ssort", ssort,
 			    NULL);
-	  joxer_ec(&sl->mloc, "sl:h", ratts);
+	  joxer_ec(&tp->oid_ip->mloc, "sl:h", ratts);
 	}
       joxer_ac();
-      joxer_ee(&sl->mloc, "sl:base");
+      joxer_ee(&tp->oid_ip->mloc, "sl:base");
       joxer_ac();
     }
   joxer_eea(&sl->mloc, "sl:homophones");
@@ -645,7 +645,8 @@ sx_w_jx_aka(struct sx_functions *f, struct sl_signlist *sl, List *a)
 	{
 	  struct sl_token *tp = tokfind(sl->htoken, msp->s);
 	  joxer_eaaa(&msp->m, "sl:name", NULL);
-	  grx_jox(tp->gdl, NULL);
+	  if (tp && tp->gdl)
+	    grx_jox(tp->gdl, NULL);
 	  joxer_eeaa(&msp->m, "sl:name");
 	}
       joxer_ee(&msp->m, "sl:aka");
@@ -799,7 +800,8 @@ sx_w_jx_form(struct sx_functions *f, struct sl_signlist *sl, struct sl_inst *s, 
 	      list_free(a, NULL);
 	      joxer_ea(&s->mloc, "sl:form", ratts);
 	      joxer_eaaa(&s->mloc, "sl:name", NULL);
-	      grx_jox(tp->gdl, NULL);
+	      if (tp && tp->gdl)
+		grx_jox(tp->gdl, NULL);
 	      joxer_eeaa(&s->mloc, "sl:name");
 	      in_form = 1;
 	    }
@@ -869,7 +871,8 @@ sx_w_jx_form(struct sx_functions *f, struct sl_signlist *sl, struct sl_inst *s, 
 	      list_free(a, NULL);
 	      joxer_ea(&s->mloc, "sl:form", ratts);
 	      joxer_eaaa(&s->mloc, "sl:name", NULL);
-	      grx_jox(tp->gdl, NULL);
+	      if (tp && tp->gdl)
+		grx_jox(tp->gdl, NULL);
 	      joxer_eeaa(&s->mloc, "sl:name");
 	      if (s->u.f->aka && list_len(s->u.f->aka))
 		sx_w_jx_aka(f, sl, s->u.f->aka);
@@ -1270,7 +1273,8 @@ sx_w_jx_sign(struct sx_functions *f, struct sl_signlist *sl, struct sl_inst *s, 
 	  if (tp && tp->gdl)
 	    {
 	      joxer_eaaa(&s->mloc, "sl:name", NULL);
-	      grx_jox(tp->gdl, NULL);
+	      if (tp && tp->gdl)
+		grx_jox(tp->gdl, NULL);
 	      joxer_eeaa(&s->mloc, "sl:name");
 	    }
 	  if (s->u.s->aka && list_len(s->u.s->aka))

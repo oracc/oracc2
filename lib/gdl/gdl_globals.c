@@ -4,9 +4,9 @@
 #include "gdllib.h"
 #include "gdltokens.h"
 
-static GDL GDL_defaults = { .deep_parse_ = 0, .gdl_unicode_ = 1, .word_lang_tag_ = "sux" };
+static GDL GDL_defaults = { /*.deep_parse_ = 0,*/ .gdl_unicode_ = 1, .word_lang_tag_ = "sux" };
 
-static GDL CDLI_defaults = { .deep_parse_ = 0, .gdl_ascii_ = 1, .gdl_unicode_ = 0, .word_lang_tag_ = "sux" };
+static GDL CDLI_defaults = { /*.deep_parse_ = 0,*/ .gdl_ascii_ = 1, .gdl_unicode_ = 0, .word_lang_tag_ = "sux" };
 
 GDL *GDL_default_p = &GDL_defaults;
 

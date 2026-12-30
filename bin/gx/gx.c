@@ -450,6 +450,7 @@ main(int argc, char **argv)
 
   lng_init();
   mesg_init();
+  mesg_uniq_init();
   
   gx_init();
   if (entry_lines_fn)
@@ -516,6 +517,7 @@ main(int argc, char **argv)
     }
 
   mesg_print(stderr);
+  mesg_uniq_term();
   lng_term();
   gx_term();
 }

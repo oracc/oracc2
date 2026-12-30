@@ -180,16 +180,27 @@ gt_token(Mloc *locp, unsigned char *t, int literal, void *user)
 	  gdlparse_init(gtp->tm, gtp->user);
 
 	  tp = gdlparse_string(locp, (char*)t);
-
-	  if (!user && -1 != literal) /* homophone bases can't have signatures */
+	  if (mesg_status())
 	    {
-	      gsig = (char*)gdl_render_sig(tp->root, 0);
-	      if (gt_bad_gsig(locp, t, gsig))
+	      mesg_print(stderr);
+	      mesg_init();
+	      /*free(tp);*/
+	      return NULL;
+	    }
+	  else
+	    {
+	      if (!user && -1 != literal) /* homophone bases can't have signatures */
 		{
-		  fprintf(stderr, "gt_bad_gsig: %s => bad sig %s\n", t, gsig);
-		  return NULL;
+		  gsig = (char*)gdl_render_sig(tp->root, 0);
+		  if (gt_bad_gsig(locp, t, gsig))
+		    {
+		      mesg_verr(locp, "gt_bad_gsig: %s => bad sig %s\n", t, gsig);
+		      mesg_print(stderr);
+		      mesg_init();
+		      return NULL;
+		    }
+		  sign = (char*)gt_snames_of((uccp)gsig);
 		}
-	      sign = (char*)gt_snames_of((uccp)gsig);
 	    }
 	}
 
@@ -208,6 +219,11 @@ gt_token(Mloc *locp, unsigned char *t, int literal, void *user)
 	tokp->gdl->mloc = mloc_mloc(locp);
 
       tokp->gsh = gsort_prep(tp);
+      if (mesg_status())
+	{
+	  mesg_print(stderr);
+	  mesg_init();
+	}
       tokp->gsig = gsig;
       tokp->deep = NULL/*deep*/;
       tokp->sign = sign;

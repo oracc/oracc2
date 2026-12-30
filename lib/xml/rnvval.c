@@ -185,7 +185,7 @@ rnvval_aa(const char *pname, ...)
     {
       if (nargs%2)
 	{
-	  fprintf(stderr, "rnvval: NULL value in rnvval_aa; returning NULL\n");
+	  mesg_verr(xo_loc, "rnvval: NULL value in rnvval_aa; returning NULL\n");
 	  free(atts);
 	  free(qatts);
 	  free(ratts);

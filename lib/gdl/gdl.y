@@ -404,5 +404,5 @@ glossc:
 void
 gdlerror(const char *e)
 {
-  mesg_vwarning(gdlfile, gdllineno, "gdl: %sn", e);
+  mesg_vwarning(gdlfile, gdllineno, "gdl: %s\n", e);
 }

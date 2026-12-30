@@ -34,7 +34,7 @@ extern Tree *tcurr;
 #define curr_field	(tcurrG->curr_field_)
 #define curr_lang	(tcurrG->curr_lang_)
 #define curr_sur_id	(tcurrG->curr_sur_id_)
-#define deep_parse	(tcurrG->deep_parse_)
+/*#define deep_parse	(tcurrG->deep_parse_)*/
 #define dst	(tcurrG->dst_)
 #define g_literal_flag	(tcurrG->g_literal_flag_)
 #define g_logoforce_flag	(tcurrG->g_logoforce_flag_)

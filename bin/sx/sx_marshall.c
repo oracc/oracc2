@@ -549,7 +549,8 @@ sx_marshall(struct sl_signlist *sl)
       struct sl_token *tp = NULL;
       sl->forms[i] = hash_find(sl->hfentry, (ucp)keys[i]);
       tp = tokfind(sl->htoken, (ucp)keys[i]);
-      sl->forms[i]->sort = tp->c;
+      if (tp)
+	sl->forms[i]->sort = tp->c;
       if (!(sl->forms[i]->oid = hash_find(oids, sl->forms[i]->name)))
 	{
 	  if (sl->forms[i]->aka)

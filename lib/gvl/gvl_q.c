@@ -574,9 +574,13 @@ gvl_q_c10e(Node *np, gvl_g *vp, gvl_g *qp, gvl_g *vq)
 				  char *tmp4 = (char*)sll_snames_of(q_for_v);
 				  undot(tmp4);
 				  const char *tmp5 = (ccp)gvl_lookup(sll_tmp_key((uccp)qp->oid, "values"));
-				  vq->mess = gvl_vmess("[vq4] %s(%s): unknown\n\tKnown for %s: %s%s%s%s%s",
-						       vp->orig, qp->orig, vp->orig, tmp4, QFWS, QFIX,
-						       tmp5 ? "\n\tValues " : "", tmp5 ? tmp5 : "");
+				  if (tmp5)
+				    vq->mess = gvl_vmess("[vq4] %s(%s): unknown\n\tKnown for %s: %s%s%s\n\t%s values: %s",
+							 vp->orig, qp->orig, vp->orig, tmp4, QFWS, QFIX,
+							 qp->c10e ? qp->c10e : qp->orig, tmp5);
+				  else
+				    vq->mess = gvl_vmess("[vq4] %s(%s): unknown\n\tKnown for %s: %s%s",
+							 vp->orig, qp->orig, vp->orig, tmp4, QFWS, QFIX);
 				  free(tmp4);
 				}
 			      else

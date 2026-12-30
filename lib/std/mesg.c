@@ -23,6 +23,8 @@ static Pool *msgpool;
 static List *mesg_list;
 static int msg_cmp(const void *pa, const void *pb);
 static char *nl(char *e);
+static Hash *h_mesg_uniq;
+static Pool *p_mesg_uniq;
 
 /* Incremented for each warning message; notice and vnotice do not
    increment the mesg_status */
@@ -61,6 +63,7 @@ mesg_status_reset(void)
 void
 mesg_init(void)
 {
+  mesg_status_reset();
   if (!mesg_list)
     mesg_list = list_create(LIST_DOUBLE);
   if (!msgpool)
@@ -333,9 +336,14 @@ mesg_print2(FILE *fp, List *mlist)
 	    {
 	      if (i==0 || strcmp(mp[i-1], mp[i]))
 		{
-		  if (mesg_prefix_string)
-		    fputs(mesg_prefix_string, fp);
-		  fputs(mp[i], fp);
+		  if (!h_mesg_uniq || !hash_find(h_mesg_uniq, (uccp)mp[i]))
+		    {
+		      if (mesg_prefix_string)
+			fputs(mesg_prefix_string, fp);
+		      fputs(mp[i], fp);
+		      if (h_mesg_uniq)
+			hash_add(h_mesg_uniq, pool_copy((uccp)mp[i], p_mesg_uniq), "");
+		    }
 		}
 	    }
 	  free(mp);
@@ -375,6 +383,32 @@ nl(char *e)
   if ('\n' != e[strlen(e)-1])
     strcat(e, "\n");
   return e;
+}
+
+void
+mesg_uniq_init(void)
+{
+  if (h_mesg_uniq)
+    hash_free(h_mesg_uniq, NULL);
+  if (p_mesg_uniq)
+    pool_term(p_mesg_uniq);
+  h_mesg_uniq = hash_create(128);
+  p_mesg_uniq = pool_init();
+}
+
+void
+mesg_uniq_term(void)
+{
+  if (h_mesg_uniq)
+    {
+      hash_free(h_mesg_uniq, NULL);
+      h_mesg_uniq = NULL;
+    }
+  if (p_mesg_uniq)
+    {
+      pool_term(p_mesg_uniq);
+      p_mesg_uniq = NULL;
+    }
 }
 
 /************************************************
