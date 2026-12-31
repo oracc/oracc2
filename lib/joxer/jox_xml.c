@@ -40,7 +40,7 @@ jox_xml_inl(Mloc *mp, char *ch)
   /* inl() this puts the text to parse in tp->root->text but we don't
      want to print that so NULL it out here */
   tp->root->text = NULL;
-  tree_xml(f_xml, tp);
+  inl_xml(tp->root, f_xml);
 }
 
 void

@@ -49,6 +49,7 @@ extern void jox_xml_output(FILE *fp);
 extern FILE *jox_xml_fp(void);
 extern void jox_xml_inl(Mloc *mp, char *ch);
 
+extern int joxer_get_inl(void);
 extern void joxer_set_inl(int i);
 
 extern void joxer_attr(List *ap, const char *name, const char *value);

@@ -4,7 +4,7 @@ namespace g = "http://oracc.org/ns/gdl/1.0"
 
 inl = element i:inl { inli }*
 
-inli = (text_node | span_node | bib_node | gdl_node)*
+inli = (text_node | span_node | bib_node | gdl)*
 
 text_node = element i:text { text }
 span_node = element i:span {
@@ -27,4 +27,4 @@ bib_full = element b:fullcite {
 	 attribute type { "foot" | "paren" | "no" }?
 }
 
-gdl_node = element g:gdl { l.inner }
+gdl = element g:gdl { (l.inner) | (grapheme)+ }

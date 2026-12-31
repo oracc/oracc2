@@ -48,6 +48,8 @@ extern void inl_set_ns(enum nscode ns);
 extern void inl_prop_kv(Node *ynp, int ptype, int gtype, const char *k, const char *v);
 extern void inl_set_translation(int x);
 
+extern void inl_xml(Node *np, FILE *fp);
+
 #define inl_xprop(xnp,xk,xv) inl_prop_kv(xnp,INL_ATTR,PG_XML,xk,xv)
 
 #endif/*INL_H_*/

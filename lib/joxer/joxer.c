@@ -53,6 +53,12 @@ joxer_attr_i(List *ap, const char *name, int value)
   list_pair(ap,name, itoa(value));
 }
 
+int
+joxer_get_inl(void)
+{
+  return joxer_inl;
+}
+
 void
 joxer_set_inl(int i)
 {

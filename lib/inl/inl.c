@@ -5,6 +5,7 @@
 #include <xml.h>
 #include <rnvval.h>
 #include <rnvxml.h>
+#include <gdlx.h>
 #include "inl.h"
 
 Memo *inl_scan_m = NULL;
@@ -248,6 +249,8 @@ inl_init(int v_only)
     }
   else
     {
+      nodeh_register(treexml_o_handlers, NS_GDL, grx_jox_tx_o_wrapper);
+      nodeh_register(treexml_c_handlers, NS_GDL, grx_jox_tx_c_wrapper);
       nodeh_register(treexml_o_handlers, NS_BIB, treexml_o_bib);
       nodeh_register(treexml_c_handlers, NS_BIB, treexml_c_bib);
       nodeh_register(treexml_o_handlers, NS_INL, treexml_o_inl);
@@ -273,7 +276,7 @@ inl_term(void)
 }
 
 #define inl_setup()					\
-  tree_root(tp, NS_INL, "inl", 0, NULL);		\
+  tree_root(tp, NS_INL, "inl", 0, mp);		\
   tp->rootless = 1;					\
   tp->root->text = s;					\
   Scan *sp = memo_new(inl_scan_m);			\

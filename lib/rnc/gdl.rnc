@@ -4,7 +4,7 @@ include "stream.rnc"
 
 start = gdl|word
 
-gdl = element g:gdl { grapheme+ }
+gdl = element g:gdl { (l.inner) | (grapheme)+ }
 
 noteref = empty
 noteauto = empty

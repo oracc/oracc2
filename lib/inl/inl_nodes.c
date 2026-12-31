@@ -115,6 +115,7 @@ inl_span_node(Scan *sp, Scanseg *ssp, Tree *tp, const char *stext)
 {
   ssp->np = tree_add(tp, inl_ns, inl_span_str, tp->curr->depth, NULL);
   ssp->np->text = stext;
+  ssp->np->mloc = &sp->mp;
   if (!stext)
     ssp->np->name = "#";
 
@@ -203,6 +204,7 @@ inl_text_node(Scan *sp, Tree *tp, const char *text, int len)
   Scanseg *ssp = memo_new(inl_scanseg_m);
   ssp->sp = sp;
   ssp->np = tree_add(tp, inl_ns, inl_text_str, tp->curr->depth, NULL);
+  ssp->np->mloc = &sp->mp;
   ssp->name = NULL;
   char *tmp = (char*)pool_alloc(len+1, inl_scan_p);
   if (double_at_flag)

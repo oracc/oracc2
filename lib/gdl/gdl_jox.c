@@ -281,3 +281,14 @@ grx_jox_gdl(Node *np, Node *gdl)
     grx_jox_node(np, 0, 0);
   return 0;
 }
+
+void
+grx_jox_tx_o_wrapper(Node *np, void *user)
+{
+  grx_jox_gdl(np, NULL);
+}
+
+void
+grx_jox_tx_c_wrapper(Node *np, void *user)
+{
+}
