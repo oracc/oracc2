@@ -1,9 +1,10 @@
 namespace i = "http://oracc.org/ns/inl/1.0"
 namespace b = "http://oracc.org/ns/bib/1.0"
+namespace g = "http://oracc.org/ns/gdl/1.0"
 
 inl = element i:inl { inli }*
 
-inli = (text_node | span_node | bib_node)*
+inli = (text_node | span_node | bib_node | gdl_node)*
 
 text_node = element i:text { text }
 span_node = element i:span {
@@ -19,8 +20,11 @@ bib_cite = element b:cite {
 	 attribute pp {text}?,
 	 attribute type { "foot" | "paren" | "no" }?
 }
+
 bib_full = element b:fullcite {
 	 attribute key {text},
 	 attribute pp {text}?,
 	 attribute type { "foot" | "paren" | "no" }?
 }
+
+gdl_node = element g:gdl { l.inner }

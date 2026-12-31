@@ -6,7 +6,7 @@
 void
 inl_gdl_h(Scan *sp, Scanseg *ssp, Tree *tp, char *s)
 {
-  ssp->np = tree_add(sp->tree, NS_GDL, "gdl", sp->tree->curr->depth, NULL);
+  ssp->np = tree_add(sp->tree, NS_GDL, "g:gdl", sp->tree->curr->depth, NULL);
 
   char buf[strlen(s)+(ssp->attr ? strlen(ssp->attr) : 0) + 2];
   if (ssp->attr && '%' == *ssp->attr)
