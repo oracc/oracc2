@@ -10,7 +10,7 @@ extern Hash *oids;
 static const char *curr_oid;
 
 static void sx_s_compounds(FILE *fp, const unsigned char *name, const char *tag, const char **oids);
-static void sx_s_form(FILE *f, struct sl_form *s);
+static void sx_s_form(FILE *f, struct sl_form *s, struct sl_signlist *sl);
 static void sx_s_homophones(FILE *fp, struct sl_signlist *sl);
 static void sx_s_letter(FILE *f, struct sl_letter *l);
 static void sx_s_list(FILE *f, struct sl_list *s);
@@ -29,7 +29,7 @@ sx_s_sll(FILE *f, struct sl_signlist *sl)
   for (i = 0; i < sl->nsigns; ++i)
     sx_s_sign(f, sl->signs[i], sl);
   for (i = 0; i < sl->nforms; ++i)
-    sx_s_form(f, sl->forms[i]);
+    sx_s_form(f, sl->forms[i], sl);
   for (i = 0; i < sl->nlists; ++i)
     sx_s_list(f, sl->lists[i]);
   for (i = 0; i < sl->nvalues; ++i)
@@ -229,7 +229,7 @@ sx_s_sign(FILE *f, struct sl_sign *s, struct sl_signlist *sl)
       fprintf(f, "%s\t%s\n", s->name, curr_oid);
       fprintf(f, "%s\t%s\n", curr_oid, s->name);
 
-      if ('|' == *s->name && strchr((ccp)s->name, '.'))
+      if ('|' == *s->name && (strchr((ccp)s->name, '.') || strchr((ccp)s->name, '+')))
 	{
 	  char seqbuf[strlen((ccp)s->name)+1];
 	  strcpy(seqbuf,(ccp)s->name);
@@ -250,7 +250,13 @@ sx_s_sign(FILE *f, struct sl_sign *s, struct sl_signlist *sl)
 		  seq = sx_sll_oids_of(seq, sl);
 		  if (seq)
 		    {
-		      fprintf(f, "%s;seq\t%s\n", curr_oid, seq);
+		      unsigned char *s = seq;
+		      while (*s)
+			if ('_' == *s)
+			  *s++ = '.';
+			else
+			  ++s;
+		      fprintf(f, "%s;d\t%s\n", curr_oid, seq);
 		      free(seq);
 		    }
 		}
@@ -284,8 +290,11 @@ sx_s_sign(FILE *f, struct sl_sign *s, struct sl_signlist *sl)
       if (s->aka)
 	sx_s_aka(f, s->oid, s->aka);
 
+#if 0
       if (s->deep)
 	fprintf(f, "%s;d\t%s\n", curr_oid, s->deep);
+#endif
+
     }
 
   /* this is for both sign and form_as_sign where the sign wrapper
@@ -295,7 +304,7 @@ sx_s_sign(FILE *f, struct sl_sign *s, struct sl_signlist *sl)
 }
 
 static void
-sx_s_form(FILE *f, struct sl_form *s)
+sx_s_form(FILE *f, struct sl_form *s, struct sl_signlist *sl)
 {
 #if 0
   if (!strcmp((ccp)s->name, "|A.GUD×KUR|"))
@@ -312,8 +321,45 @@ sx_s_form(FILE *f, struct sl_form *s)
       if (s->aka)
 	sx_s_aka(f, s->oid, s->aka);
 
+      if ('|' == *s->name &&  (strchr((ccp)s->name, '.') || strchr((ccp)s->name, '+')))
+	{
+	  char seqbuf[strlen((ccp)s->name)+1];
+	  strcpy(seqbuf,(ccp)s->name);
+	  unsigned char *seq = gdlseq((ucp)seqbuf);
+	  if (strchr((ccp)seq, '+'))
+	    {
+	      unsigned char *s = seq;
+	      while (*s)
+		if ('+' == *s)
+		  *s++ = ' ';
+		else
+		  ++s;
+	    }
+	  if (seq)
+	    {
+	      if (strchr((ccp)seq, ' '))
+		{
+		  seq = sx_sll_oids_of(seq, sl);
+		  if (seq)
+		    {
+		      unsigned char *s = seq;
+		      while (*s)
+			if ('_' == *s)
+			  *s++ = '.';
+			else
+			  ++s;
+		      fprintf(f, "%s;d\t%s\n", curr_oid, seq);
+		      free(seq);
+		    }
+		}
+	    }
+	}
+
+#if 0
       if (s->deep)
 	fprintf(f, "%s;d\t%s\n", curr_oid, s->deep);
+#endif
+
     }
   if (s->nowners)
     {

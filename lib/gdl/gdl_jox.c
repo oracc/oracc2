@@ -5,7 +5,9 @@
 #include <gdllib.h>
 #include <joxer.h>
 
+#if 0
 extern int trace_mode;
+#endif
 
 /**This module requires rnvif setup to have been done first
  *
@@ -27,10 +29,10 @@ grx_jox_node(Node *np, int oflag, int nflag)
     nodename = "f";
   else if (!strcmp(nodename, "g:cell"))
     nodename = "c";
-#endif
 
   if (trace_mode)
     fprintf(stderr, "grx_jox_node: nodename=%s; text=%s; oflag=%d; nflag=%d\n", nodename, np->text, oflag, nflag);
+#endif
   
   if (!strcmp(np->name, "g:z"))
     return;

@@ -65,10 +65,16 @@ gr_sig_delim(Node *np, FILE *fp)
 	  if (np->rent && !strcmp(np->rent->name, "g:gg"))
 	    {
 	      Prop *d = prop_find_kv(np->props, "g:delim", NULL);
+#if 1
+	      /* elide differences between a:da a+da a-da so the sigs reflect same underlying signs */
+	      if (d)
+		sep = ".";
+#else
 	      if (d && ':' == *d->u.k->v)
 		sep = ":";
 	      else if (d)
 		sep = ".";
+#endif
 	    }
 	  else
 	    {
