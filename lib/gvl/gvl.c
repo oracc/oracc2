@@ -536,6 +536,9 @@ gvl_simplexg(Node *ynp)
       ynp->user = gp;
       ynp->utype = N_U_GVL;
 
+      if (!strcmp(ynp->name, "g:N"))
+	ynp->name = *gp->type == 's' ? "g:s" : "g:v";	
+
       if (gp->sign)
 	g_attr(ynp, gp);
 
