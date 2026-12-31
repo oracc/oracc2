@@ -518,7 +518,7 @@ gvl_simplexg(Node *ynp)
 	{
 	  if ('N' == *gp->type)
 	    {
-	      ynp->name = sll_has_sign_indicator(gp->orig) ? "g:v" : "g:s";
+	      ynp->name = sll_has_sign_indicator(gp->orig) ? "g:s" : "g:v";
 	    }
 	  else
 	    {
