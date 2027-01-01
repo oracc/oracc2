@@ -33,6 +33,7 @@ Pool *gdlx_pool = NULL;
 Mloc xo_loc;
 FILE *f_xml;
 const char *file;
+int deep_mode = 0;
 int key = 0;
 int verbose = 0;
 int status;
@@ -199,7 +200,7 @@ process_one(Tree *tp, char *s)
 	{
 	  if (signatures)
 	    {
-	      unsigned const char *sig = gdl_render_sig(tp->root);
+	      unsigned const char *sig = gdl_render_sig(tp->root, deep_mode);
 	      if (bare_mode)
 		fprintf(stdout, "%s\n", sig);
 	      else
@@ -229,9 +230,9 @@ void
 do_one(char *s)
 {
   Tree *tp = NULL;
-  static int saved_deep = -1;
 
 #if 0
+  static int saved_deep = -1;
   if (-1 == saved_deep)
     saved_deep = gdlsig_depth_mode;
 #endif
@@ -461,11 +462,9 @@ opts(int opt, const char *arg)
     case 'C':
       cuneify_mode = 1;
       break;
-#if 0
     case 'd':
-      gdlsig_depth_mode = 1;
+      deep_mode = 1;
       break;
-#endif
     case 'e':
       error_stdout = 1;
       mesg_prefix(">>");
