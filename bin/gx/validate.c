@@ -140,31 +140,34 @@ core_reduce(unsigned char *pri)
 }
 
 static void
-core_check(Hash *hpri, Hash *hsig, List *lcore)
+core_check(Entry *e, Hash *hpri, Hash *hsig, List *lcore)
 {
   struct loctok *tok;
   for (tok = list_first(lcore); tok; tok = list_next(lcore))
     {
       unsigned char *pri = tok->tok, *tmp;
       unsigned char buf[strlen((ccp)pri)]; /* we know that there is at
-					 least one '{' so strlen(pri)
-					 is safe */
+					      least one '{' so strlen(pri)
+					      is safe */
       strcpy((char*)buf, (ccp)(tmp = core_reduce(pri)));
       free(tmp);
-      const char *status;
+      /*const char *status;*/
       const char*coresig = NULL;
       if (hash_find(hpri, buf))
-	status = "known";
+	/*status = "known"*/;
       else
 	{
-	  status = "unknown";
-	  coresig = gdl_sig_str(&tok->l,buf,1,1);
+	  /*status = "unknown";*/
+	  coresig = (ccp)gdl_sig_str(&tok->l,buf,1,1);
 	}
       if (coresig)
 	{
 	  const unsigned char *should = hash_find(hsig, (uccp)coresig);
 	  if (should && strcmp((ccp)should, (ccp)buf))
-	    mesg_verr(&tok->l, "core of base %s should be %s\n", pri, should);
+	    {
+	      if (!e->allows || !allowed(e, (ucp)should, buf))
+		mesg_verr(&tok->l, "core of base %s should be %s\n", pri, should);
+	    }
 	  else
 	    ; /* should be OK for the core of a determined base not to occur as a non-determined base */
 	}
@@ -210,7 +213,7 @@ v_bases(struct entry *e)
 	    }
 	  else
 	    {
-	      pri_sig = (ccp)pool_copy((ucp)sig, csetp->pool);
+	      pri_sig = (ucp)pool_copy((ucp)sig, csetp->pool);
 	      hash_add(e->b_pri, pri, (ucp)pri_sig);
 	      if (bases_fp)
 		fprintf(bases_fp, "%s\t%s\t%s\n", e->cgp->tight, pri_sig, pri);
@@ -218,7 +221,7 @@ v_bases(struct entry *e)
 	      if (strchr((ccp)pri, '{'))
 		{
 		  unsigned char *tmp = core_reduce(pri);
-		  const char *sig = gdl_sig_str(&ltp->l,tmp,1,1);
+		  const char *sig = (ccp)gdl_sig_str(&ltp->l,tmp,1,1);
 		  hash_add(hcore, pool_copy((uccp)sig, csetp->pool), pool_copy(tmp, csetp->pool));
 		  free(tmp);
 		  list_add(lcorecheck, ltp);
@@ -243,7 +246,7 @@ v_bases(struct entry *e)
 	      alt = ltp->tok;
 	      if (verbose)
 		fprintf(stderr, "%s:%d: adding alt %s to pri %s\n", file, lnum, alt, pri);
-	      alt_sig = gdl_sig_str(&ltp->l, alt,1,1);
+	      alt_sig = (ccp)gdl_sig_str(&ltp->l, alt,1,1);
 	      if (strcmp((ccp)pri_sig,(ccp)alt_sig))
 		mesg_verr(&ltp->l, "alt %s is not equivalent to primary %s (%s != %s)", alt, pri, alt_sig, pri_sig);
 	      else
@@ -254,7 +257,7 @@ v_bases(struct entry *e)
     }
 
   if (list_len(lcorecheck))
-    core_check(e->b_pri, hcore, lcorecheck);
+    core_check(e, e->b_pri, hcore, lcorecheck);
   list_free(lcorecheck, NULL);
   hash_free(hcore, NULL);
   hcore = NULL;
@@ -373,8 +376,7 @@ v_forms(struct entry *e)
 		    mesg_verr(&l, "alt base %s should be primary %s", f2p->base, pri);
 		  else
 		    {
-		      const char *sig;
-		      sig = gdl_sig_str(&l, (ucp)f2p->base,1,1);
+		      const char *sig = (ccp)gdl_sig_str(&l, (ucp)f2p->base,1,1);
 		      if (sig)
 			{
 			  unsigned char *sig_pri = hash_find(e->b_sig, (ucp)sig);
