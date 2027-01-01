@@ -73,19 +73,19 @@ cbd_bld_allow(YYLTYPE l, struct entry *e, unsigned char *lhs, unsigned char *rhs
   list_add(e->allows, ap);
 
   h_a = hash_find(e->b_allow, lhs);
-  h_b = hash_find(e->b_allow, rhs);
   if (!h_a)
     {
       h_a = hash_create(1);
-      hash_add(h_a, rhs, ap);
       hash_add(e->b_allow, lhs, h_a);
     }
+  h_b = hash_find(e->b_allow, rhs);
   if (!h_b)
     {
       h_b = hash_create(1);
-      hash_add(h_b, lhs, ap);
       hash_add(e->b_allow, rhs, h_b);
     }
+  hash_add(h_a, rhs, ap);
+  hash_add(h_b, lhs, ap);
 }
 
 static char cbdsignindicator[256] = {
