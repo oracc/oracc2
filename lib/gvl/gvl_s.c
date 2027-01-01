@@ -42,7 +42,13 @@ gvl_s(Node *ynp)
   else if ('B' == *gp->type)
     {
       /* This is a barenum--we need to sexify and return the result */
-      gvl_n_sexify(ynp);
+      if (strcmp(ynp->text, "0"))
+	gvl_n_sexify(ynp);
+      else
+	{
+	  gp->type = "n";
+	  ynp->name = "g:n";
+	}
       /*2026-04-07: changes to GDL tree mean this should need to return kids->user not ->user*/
       return NULL /*ynp->kids->user*/; /*A barenum sexify group can't have a user*/
     }
