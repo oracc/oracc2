@@ -237,8 +237,13 @@ grf(g)(Node *np, FILE *fp)
 	  /* by convention alternation only contributes the first alternate to sigs */
 	}
       else if (!strcmp(p->u.k->v, "diszless"))
-	/* diszless numbers have been sexified and the signature is that of the sexified value */
-	gdlr_node(np->kids->next, fp);
+	{
+	  /* diszless numbers have been sexified and the signature is that of the sexified value */
+	  gdlr_node(np->kids, fp);
+	  /* the delim is on the gg node */
+	  if (np->next)
+	    fputs(".", fp);
+	}
       else if (!strcmp(p->u.k->v, "reordering") || !strcmp(p->u.k->v, "c"))
 	{
 	  Node *k;
